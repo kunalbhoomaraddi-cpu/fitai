@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Bookmark, Camera, ChevronLeft, ChevronRight, Coffee, Cookie, Copy, Database, Loader2, Moon, Pencil, Plus, ScanBarcode, Search, Sun, Trash2, UtensilsCrossed, Mic } from 'lucide-react'
+import { Bookmark, Camera, ChevronLeft, ChevronRight, Coffee, Cookie, Copy, Database, Loader2, Moon, Pencil, Plus, ScanBarcode, Search, Sun, Trash2, UtensilsCrossed, Mic, Timer } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CaloriesChart, ProteinChart } from '../../components/charts/LazyCharts'
 import { BarcodeScanner } from '../../components/nutrition/BarcodeScanner'
@@ -8,6 +8,8 @@ import { DescribeMeal } from '../../components/nutrition/DescribeMeal'
 import { Badge, Button, Card, CardHeader, ErrorState, Input, Label, MacroRow, Meta, Modal, Notice, PageHeader, Ring, Segmented, Skeleton } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
+import { ProteinGap } from '../../components/nutrition/ProteinGap'
+import { FastingBanner, FastingSheet } from '../../components/Fasting'
 import { nutritionApi } from '../../services/fitai'
 import type { FoodEntry, FoodResult, MealType, RecentFood, SavedMeal } from '../../types'
 import { MEAL_LABEL, todayISO } from '../../utils/format'
@@ -219,6 +221,8 @@ export default function NutritionTracker() {
   const [mealName, setMealName] = useState('')
 
   const refresh = () => { day.reload(true); hist.reload(true) }
+  const [fasting, setFasting] = useState(false)
+  const [fastKey, setFastKey] = useState(0)
   const copyFromPrev = async (m: MealType) => {
     setBusy(m)
     try { const r = await nutritionApi.copy(shift(date, -1), date, m); toast('success', `Copied ${r.copied} ${r.copied === 1 ? 'food' : 'foods'}`, `Same ${MEAL_LABEL[m].toLowerCase()} as the day before`); refresh() }
@@ -242,8 +246,10 @@ export default function NutritionTracker() {
           <Button icon={<Camera className="h-4 w-4" />} onClick={() => setSnapping(true)}>Snap a meal</Button>
           <Button variant="secondary" icon={<Mic className="h-4 w-4" />} onClick={() => setDescribing(true)}>Say it</Button>
           <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={() => setAdding('breakfast')}>Add food</Button>
+          <Button variant="secondary" icon={<Timer className="h-4 w-4" />} onClick={() => setFasting(true)}>Fasting</Button>
         </div>} />
       <MealPhoto open={snapping} onClose={() => setSnapping(false)} date={date} onAdded={refresh} />
+      <FastingSheet open={fasting} onClose={() => { setFasting(false); setFastKey(k => k + 1) }} onChange={() => setFastKey(k => k + 1)} />
       <DescribeMeal open={describing} onClose={() => setDescribing(false)} date={date} onAdded={refresh} />
       <Modal open={!!saving} onClose={() => setSaving(null)} title="Save this meal">
         <p className="mb-3 text-sm text-fg-muted">Saves the {saving ? MEAL_LABEL[saving].toLowerCase() : ''} foods you logged so you can add them all again in one tap.</p>
@@ -252,6 +258,7 @@ export default function NutritionTracker() {
           <div className="mt-5 flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setSaving(null)}>Cancel</Button><Button type="submit" disabled={!mealName.trim()} icon={<Bookmark className="h-4 w-4" />}>Save meal</Button></div>
         </form>
       </Modal>
+      {isToday && <FastingBanner onOpen={() => setFasting(true)} refreshKey={fastKey} />}
       <div className="mb-5 flex items-center gap-2">
         <button onClick={() => setDate(shift(date, -1))} aria-label="Previous day" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-ink-850 text-fg-muted hover:text-fg"><ChevronLeft className="h-4 w-4" /></button>
         <div className="min-w-[180px] rounded-xl border border-line bg-ink-850 px-4 py-2 text-center text-sm font-medium">{label}</div>
@@ -281,6 +288,7 @@ export default function NutritionTracker() {
                 </div>
               </div>
             </Card>
+            {date === todayISO() && <ProteinGap date={date} refreshKey={`${d.totals.protein_g}-${d.totals.calories}`} onAdded={refresh} />}
             <div className="stagger space-y-4">
               {MEALS.map(([m, I]) => {
                 const entries: FoodEntry[] = d.entries.filter((e: FoodEntry) => e.meal === m)

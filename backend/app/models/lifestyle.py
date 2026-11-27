@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Date, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -29,3 +29,15 @@ class Break(TimestampMixin, Base):
     start_on: Mapped[date] = mapped_column(Date)
     end_on: Mapped[date] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(String(80), nullable=True)  # e.g. "Diwali", "Goa trip"
+
+
+class Fast(TimestampMixin, Base):
+    """An intermittent fast: when it started and ended (UTC, naive) and the goal in hours.
+    ended_at is empty while the fast is going."""
+    __tablename__ = "fasts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    target_hours: Mapped[int] = mapped_column(Integer, default=16)

@@ -9,6 +9,7 @@ import { BreakCard, WaterCard, WeighInCard } from '../../components/dashboard/Qu
 import { AdaptiveSuggestion } from '../../components/AdaptiveTarget'
 import { DashboardRecap } from '../../components/RecapSections'
 import { BuddiesCard } from '../../components/Buddies'
+import { FastingCard } from '../../components/Fasting'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
@@ -173,6 +174,7 @@ export default function Dashboard() {
       </section>
 
       <CheckinPrompt />
+      <FastingCard />
       <BuddiesCard />
 
       {/* WEIGHT + NUTRITION */}

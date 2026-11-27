@@ -43,3 +43,18 @@ class BuddyJoinIn(BaseModel):
 
 class BuddySharingIn(BaseModel):
     sharing: bool
+
+
+class FastStartIn(BaseModel):
+    target_hours: int = Field(default=16, ge=10, le=24)
+    started_at: dt.datetime | None = Field(default=None, description="When the fast began, if earlier than now")
+
+
+class FastEndIn(BaseModel):
+    ended_at: dt.datetime | None = None
+
+
+class FastEditIn(BaseModel):
+    started_at: dt.datetime | None = None
+    ended_at: dt.datetime | None = None
+    target_hours: int | None = Field(default=None, ge=10, le=24)

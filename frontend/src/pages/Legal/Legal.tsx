@@ -50,7 +50,7 @@ export function Privacy() {
         <ul className={ul}>
           <li><span className="text-fg">Account:</span> your name, email address and a scrambled (hashed) password. We never see or store your actual password.</li>
           <li><span className="text-fg">Profile:</span> age, sex, height, weight, activity level, goal, diet type, food preferences and allergies, training experience and equipment.</li>
-          <li><span className="text-fg">What you log:</span> meals, water, workouts and sets, body weight and measurements, check-ins, travel or festival breaks you set, and progress photos.</li>
+          <li><span className="text-fg">What you log:</span> meals, water, fasts, workouts and sets, body weight and measurements, check-ins, travel or festival breaks you set, and progress photos.</li>
           <li><span className="text-fg">Coach chats:</span> the messages you send the AI coach and its replies.</li>
           <li><span className="text-fg">Workout buddies:</span> who you've paired with, your invite code, whether you share your workouts with them, and nudges you send or receive.</li>
           <li><span className="text-fg">Technical:</span> your time zone (so "today" is your today), and short-lived sign-in codes and attempt counters that stop abuse. Your light or dark appearance choice stays in your browser.</li>

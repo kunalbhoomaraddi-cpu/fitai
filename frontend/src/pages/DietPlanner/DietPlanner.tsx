@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { BookmarkCheck, Bookmark, Check, ChefHat, ChevronDown, Clock, History, Info, RefreshCw, Repeat2, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { GroceryList } from '../../components/nutrition/GroceryList'
+import { BookmarkCheck, Bookmark, Check, ChefHat, ChevronDown, Clock, History, Info, RefreshCw, Repeat2, ShoppingBasket, Sparkles, Trash2, Wand2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MacroDonut } from '../../components/charts/LazyCharts'
 import { Badge, Button, Card, CardHeader, Chip, EmptyState, ErrorState, Input, Label, MacroRow, Meta, Modal, Notice, PageHeader, Photo, Segmented, Select, Skeleton } from '../../components/ui'
@@ -64,6 +65,7 @@ export default function DietPlanner() {
   const targets = useAsync(() => profileApi.targets(), [])
   const latest = useAsync(() => dietApi.latest(), [])
   const [plan, setPlan] = useState<DietPlan | null>(null)
+  const [groceryOpen, setGroceryOpen] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [plans, setPlans] = useState<DietPlan[]>([])
@@ -98,6 +100,7 @@ export default function DietPlanner() {
     <div>
       <PageHeader title="Meal plan" subtitle="A day of meals that fits your calories, protein, diet and budget. Each food shows whether its numbers come from our food database or an AI estimate."
         actions={<Button variant="secondary" onClick={openHistory} icon={<History className="h-4 w-4" />}>Previous plans</Button>} />
+      {plan && groceryOpen && <GroceryList open onClose={() => setGroceryOpen(false)} planId={plan.id} />}
 
       <div className="grid gap-6 xl:grid-cols-[340px_1fr]">
         <Card id="plan-settings" className={clsx('h-fit xl:sticky xl:top-24', plan && 'order-last xl:order-none')}>
@@ -148,7 +151,8 @@ export default function DietPlanner() {
                         <MacroRow label="Fat" value={tot!.fat_g} target={tg!.fat_g} color="rgb(var(--amber))" />
                       </div>
                     </div>
-                    <div className="flex gap-2 md:flex-col">
+                    <div className="flex flex-wrap gap-2 md:flex-col">
+                      <Button variant="secondary" onClick={() => setGroceryOpen(true)} icon={<ShoppingBasket className="h-4 w-4" />}>Grocery list</Button>
                       {!plan.is_saved && <Button onClick={() => act('save', () => dietApi.save(plan.id), 'Plan saved')} loading={busy === 'save'} icon={<Bookmark className="h-4 w-4" />}>Save plan</Button>}
                     </div>
                   </div>

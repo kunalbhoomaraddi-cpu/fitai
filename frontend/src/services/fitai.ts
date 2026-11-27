@@ -1,5 +1,5 @@
 import { api, fetchBlobUrl } from './api'
-import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, DietPlan, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
+import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, DietPlan, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
 
 export type Verification = { delivery: 'email' | 'console' | 'failed' | 'none'; error?: string; expires_in_minutes?: number; resend_in_seconds?: number }
 type Token = { access_token: string; user: User; verification?: Verification | null }
@@ -45,6 +45,7 @@ export const coachApi = {
       '/coach/chat', { message, conversation_id: conversation_id ?? null }),
 }
 export const dietApi = {
+  grocery: (id: number, days: number) => api.get<GroceryResult>(`/diet/plans/${id}/grocery?days=${days}`),
   generate: (b: any) => api.post<DietPlan>('/diet/generate', b),
   plans: () => api.get<DietPlan[]>('/diet/plans'),
   latest: () => api.get<DietPlan | null>('/diet/plans/latest'),
@@ -75,6 +76,7 @@ export const workoutApi = {
 export const nutritionApi = {
   search: (q: string) => api.get<{ results: FoodResult[]; source: string; warning: string | null }>(`/nutrition/search?q=${encodeURIComponent(q)}`),
   day: (date?: string) => api.get<any>(`/nutrition/day${date ? `?date=${date}` : ''}`),
+  gap: (date: string) => api.get<ProteinGapResult>(`/nutrition/gap?date=${date}`),
   add: (b: Partial<FoodEntry>) => api.post<FoodEntry>('/nutrition/entries', b),
   update: (id: number, b: Partial<FoodEntry>) => api.patch<FoodEntry>(`/nutrition/entries/${id}`, b),
   remove: (id: number) => api.del<void>(`/nutrition/entries/${id}`),
@@ -163,4 +165,12 @@ export const buddyApi = {
   remove: (id: number) => api.del<void>(`/buddies/${id}`),
   nudge: (id: number) => api.post<{ detail: string }>(`/buddies/${id}/nudge`),
   nudgesSeen: () => api.post<{ detail: string }>('/buddies/nudges/seen'),
+}
+
+export const fastingApi = {
+  overview: () => api.get<FastingOverview>('/fasting'),
+  start: (target_hours: number, started_at?: string) => api.post<FastingOverview>('/fasting/start', { target_hours, started_at }),
+  end: (ended_at?: string) => api.post<FastingOverview>('/fasting/end', ended_at ? { ended_at } : {}),
+  edit: (id: number, b: { started_at?: string; ended_at?: string; target_hours?: number }) => api.patch<FastingOverview>(`/fasting/${id}`, b),
+  remove: (id: number) => api.del<void>(`/fasting/${id}`),
 }

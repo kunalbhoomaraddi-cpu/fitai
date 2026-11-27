@@ -144,6 +144,18 @@ Authentication: `Authorization: Bearer <access_token>` from `/auth/register`, `/
 
 `facts` and `score` are deterministic. Score = 40 × min(workouts / planned, 1) + 30 × min(days logged / 5, 1) + 30 × min(protein days / 4, 1). A protein day means reaching at least 90% of the target. The weight change compares this week's average with the previous week's. Weight loss faster than about 1% of body weight per week is flagged.
 
+## Fill my gap, fasting and grocery list
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/nutrition/gap?date=` | Protein still to eat today and up to 3 ways to cover it from everyday foods (curd, paneer, eggs, dal, sprouts, chicken, whey…), within the calories left and the person's diet and allergies. `{status: on_track\|suggest\|partial\|none, protein_gap, kcal_left, options: [{items: [{key, name, label, grams, calories, protein_g, carbs_g, fat_g}], protein_g, calories, within_calories}], note}`. No AI. |
+| GET | `/api/fasting` | `{active, history (30), stats: {fasts_30d, goals_met_30d, longest_hours, average_hours}, limits}`. Each fast: `{id, started_at, ended_at, target_hours, goal_at, hours, goal_met, active}` (UTC, ending in `Z`). |
+| POST | `/api/fasting/start` | `{target_hours: 10–24, started_at?}`. `started_at` can be up to 36 hours ago, not in the future. `409` if a fast is already going; `422` if it overlaps another. |
+| POST | `/api/fasting/end` | `{ended_at?}` (after the start, not in the future). `404` if not fasting. |
+| PATCH | `/api/fasting/{id}` | `{started_at?, ended_at?, target_hours?}`. No overlaps, at most 72 hours. |
+| DELETE | `/api/fasting/{id}` | `204`. |
+| GET | `/api/diet/plans/{id}/grocery?days=1..14` | The plan's foods as raw shop amounts for that many days, grouped by aisle (cooked rice → raw rice, roti → atta, eggs and fruit in pieces, oil in ml), rounded up. `{days, groups: [{category, items: [{name, amount, unit, text, meals}]}], also, note}`. |
+
 ## Workout buddies
 
 | Method | Path | Notes |

@@ -128,3 +128,20 @@ export interface BuddyActivity { week: BuddyDay[]; workouts_this_week: number; p
 export interface Buddy { id: number; name: string; since: string; sharing: boolean; activity: BuddyActivity | null; nudged_today: boolean }
 export interface BuddyNudge { id: number; from_id: number; from_name: string; at: string }
 export interface BuddyOverview { code: string | null; sharing: boolean; max_buddies: number; buddies: Buddy[]; nudges: BuddyNudge[]; demo: boolean }
+
+/** Fill my gap: foods that cover today's remaining protein (label is the serving as people say it). */
+export interface GapItem { key: string; name: string; label: string; servings: number; grams: number; calories: number; protein_g: number; carbs_g: number; fat_g: number }
+export interface GapOption { items: GapItem[]; protein_g: number; calories: number; within_calories: boolean }
+export interface ProteinGapResult { date: string; status: 'on_track' | 'suggest' | 'partial' | 'none'; protein_gap: number; kcal_left: number; options: GapOption[]; note: string }
+
+/** An intermittent fast (times are ISO instants in UTC). */
+export interface Fast { id: number; started_at: string; ended_at: string | null; target_hours: number; goal_at: string; hours: number; goal_met: boolean; active: boolean }
+export interface FastingOverview {
+  active: Fast | null; history: Fast[]
+  stats: { fasts_30d: number; goals_met_30d: number; longest_hours: number; average_hours: number }
+  limits: { min_goal: number; max_goal: number }
+}
+
+/** Grocery list for a meal plan: raw shop amounts, grouped by aisle. */
+export interface GroceryItem { name: string; amount: number | null; unit: string | null; text: string; meals: string[] }
+export interface GroceryResult { plan_id: number; title: string; days: number; groups: { category: string; items: GroceryItem[] }[]; also: string[]; note: string }

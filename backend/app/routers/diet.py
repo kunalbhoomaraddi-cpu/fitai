@@ -2,7 +2,7 @@ import copy
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
@@ -12,7 +12,7 @@ from app.ai.provider import ProviderError, get_provider, quick
 from app.database import get_db
 from app.models import DietPlan, FoodEntry, User
 from app.schemas.plans import DietPlanIn, MealCompleteIn, RegenerateMealIn, ReplaceItemIn
-from app.services import fitness_service
+from app.services import fitness_service, grocery_service
 from app.services import nutrition_service as ns
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
@@ -100,6 +100,14 @@ def latest(user: User = Depends(require_profile), db: Session = Depends(get_db))
 @router.get("/plans/{pid}")
 def get_plan(pid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
     return _out(_own(db, user, pid))
+
+
+@router.get("/plans/{pid}/grocery")
+def grocery(pid: int, days: int = Query(default=7, ge=1, le=14), user: User = Depends(require_profile),
+            db: Session = Depends(get_db)):
+    """What to buy for this plan over 1 to 14 days, in raw shop amounts, grouped by aisle."""
+    p = _own(db, user, pid)
+    return {"plan_id": p.id, "title": p.title, **grocery_service.grocery_list(p.meals, days)}
 
 
 @router.post("/plans/{pid}/save")

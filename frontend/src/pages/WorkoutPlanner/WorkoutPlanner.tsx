@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, Bookmark, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
+import { ArrowLeftRight, Bookmark, Calculator, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ActivityChart } from '../../components/charts/LazyCharts'
@@ -15,6 +15,8 @@ import { SwapExercise } from '../../components/workout/SwapExercise'
 import { firstReps, targetText } from '../../utils/workout'
 import { workoutApi } from '../../services/fitai'
 import type { Exercise, SetEntry, Units, WorkoutPlan, WorkoutSession } from '../../types'
+import { PlateCalculator } from '../../components/workout/PlateCalculator'
+import { gearOf } from '../../utils/plates'
 import { cap, EQUIPMENT, fmtLiftSet, GOAL_LABEL, liftShow, liftToKg, MUSCLES, planTitle, shortDate, weightUnit } from '../../utils/format'
 
 const SPLITS: [string, string, string][] = [
@@ -43,7 +45,11 @@ function nextWorkoutIndex(plan: WorkoutPlan): number {
 function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units = 'metric' }: { e: Exercise; index: number; session?: boolean; onToggle?: () => void; prev?: SetEntry[]; onLog?: (log: SetEntry[], tickedNow: boolean) => void; onSwap?: () => void; units?: Units }) {
   const [open, setOpen] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
+  const [calcOpen, setCalcOpen] = useState(false)
   const hasDemo = !!demoFor(e.exercise_id)
+  // Warm-up and plate help for loaded lifts (not bodyweight or timed holds)
+  const weighted = !(e.equipment.length > 0 && e.equipment.every(q => q === 'bodyweight')) && !/sec/i.test(e.reps)
+  const startKg = e.target?.kg ?? [...(e.set_log ?? [])].reverse().find(x => x.kg != null)?.kg ?? null
   return (
     <div className={clsx('group overflow-hidden rounded-2xl border transition', e.completed ? 'border-lime/40 bg-lime/[0.03]' : 'border-line bg-ink-900/60 hover:border-line-strong')}>
       <div className="flex items-center gap-4 p-3 pr-4">
@@ -62,6 +68,9 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.reps} reps</span>
             <span className="flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums"><Timer className="h-3 w-3" />{e.rest_seconds}s</span>
             <button onClick={() => setDemoOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-lime/10 px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-lime transition hover:bg-lime/20"><Play className="h-3 w-3" />{hasDemo ? 'Demo' : 'How to'}</button>
+            {session && weighted && (
+              <button onClick={() => setCalcOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium text-fg-muted transition hover:bg-white/10 hover:text-fg sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px]"><Calculator className="h-3 w-3" />Warm-up</button>
+            )}
             {onSwap && !(e.sets_done && e.sets_done > 0) && (
               <button onClick={onSwap} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-fg-muted transition hover:bg-white/10 hover:text-fg"><ArrowLeftRight className="h-3 w-3" />Swap</button>
             )}
@@ -90,6 +99,7 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
         </div>
       )}
       <ExerciseDemoModal open={demoOpen} onClose={() => setDemoOpen(false)} exerciseId={e.exercise_id} name={e.name} tip={e.instructions} sets={e.sets} reps={e.reps} />
+      {calcOpen && <PlateCalculator open onClose={() => setCalcOpen(false)} name={e.name} gear={gearOf(e.equipment)} unit={units === 'imperial' ? 'lb' : 'kg'} start={startKg == null ? null : liftShow(startKg, units)} />}
     </div>
   )
 }

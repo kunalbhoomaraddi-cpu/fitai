@@ -9,7 +9,15 @@ from app.database import get_db
 from app.models import FoodEntry, SavedMeal, User
 from app.schemas.lifestyle import MealTextIn, WaterIn
 from app.schemas.tracking import CopyMealIn, FoodEntryIn, FoodEntryOut, FoodEntryUpdate, LogSavedMealIn, SavedMealIn
-from app.services import fitness_service, lifestyle_service, meal_photo_service, meal_text_service, nutrition_service, photo_service
+from app.services import (
+    fitness_service,
+    gap_service,
+    lifestyle_service,
+    meal_photo_service,
+    meal_text_service,
+    nutrition_service,
+    photo_service,
+)
 from app.services.auth_service import get_current_user, require_profile
 from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
@@ -60,6 +68,19 @@ def day(d: date | None = Query(default=None, alias="date"), user: User = Depends
             "entries": [FoodEntryOut.model_validate(e).model_dump(mode="json") for e in entries],
             "targets": {"calories": t["calories"]["calorie_target"], "protein_g": t["macros"]["protein_g"],
                         "carbs_g": t["macros"]["carbs_g"], "fat_g": t["macros"]["fat_g"]}}
+
+
+@router.get("/gap")
+def protein_gap(d: date | None = Query(default=None, alias="date"), user: User = Depends(require_profile),
+                db: Session = Depends(get_db)):
+    """Fill my gap: everyday foods that cover today's remaining protein within the calories left."""
+    d = d or local_today()
+    totals = nutrition_service.summarize(nutrition_service.day_entries(db, user.id, d))["totals"]
+    t = fitness_service.profile_targets(user.profile)
+    p = user.profile
+    return {"date": d.isoformat(), **gap_service.suggest(t["macros"]["protein_g"] - totals["protein_g"],
+                                                         t["calories"]["calorie_target"] - totals["calories"],
+                                                         p.diet_preference, p.food_restrictions or [])}
 
 
 @router.post("/photo")

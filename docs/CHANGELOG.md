@@ -2,6 +2,16 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 27 Nov 2026: free extras that other apps charge for
+
+- **Warm-up and plate calculator.** In a workout, *Warm-up* on any loaded lift: type the working weight and get ramp-up sets (empty bar, then about 50%, 70% and 85%, fewer for light loads), the plates for each side of a 20, 15 or 10 kg bar (45/35/15 lb in pounds), and a picture of the loaded bar in competition colours. Dumbbell lifts get warm-ups per hand.
+- **Fill your protein gap.** On today's Food log: the protein still to eat and three ways to cover it from everyday foods (curd, paneer, eggs, dal, sprouts, chicken, whey and more), in servings people use ("2 katoris curd"), within the calories left and the person's diet and allergies. One tap logs it. No AI. `GET /api/nutrition/gap`.
+- **Intermittent fasting timer.** *Fasting* on the Food log: 12 to 23-hour goals (16:8 and friends), "I started earlier", a live ring, a buzz at the goal on phones that support it, end, edit or delete fasts, and 30-day stats. A dashboard card appears only for people who fast, and the Food log reminds you while a fast is going. A short note says who shouldn't fast. New table `fasts`, `/api/fasting`.
+- **Grocery list from the meal plan.** *Grocery list* on the Meal plan: what to buy for 1 day, 3 days or a week, in raw shop amounts (cooked rice to raw rice, roti to atta, cooked chicken to raw), eggs and fruit in pieces, grouped by aisle and rounded up. Tick things off in the shop (remembered on the phone), then share the rest on WhatsApp or copy it. AI-written plans are matched by name. `GET /api/diet/plans/{id}/grocery`.
+- **Extra ghee or oil.** After *Snap a meal* or *Say it*: "Anything extra on top?" (ghee, oil or butter; 1 tsp to 1 tbsp), logged as its own entry. Photo apps most often miss fat, and dish values already include normal cooking oil, so this asks only about what's added.
+- The food review list has bigger buttons and boxes on phones.
+- Privacy policy: lists fasts among what you log.
+
 ## 27 Nov 2026: mobile first
 
 Every page and dialog was checked at 320, 360 and 390 px wide with touch emulation, then fixed:

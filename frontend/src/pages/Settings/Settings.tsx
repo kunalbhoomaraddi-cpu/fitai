@@ -105,6 +105,7 @@ export default function Settings() {
     <div>
       <PageHeader title="Settings" subtitle="Your profile feeds your targets, plans and coach, so keep it up to date." actions={<Button onClick={saveProfile} loading={saving} icon={<Save className="h-4 w-4" />}>Save changes</Button>} />
       <div className="space-y-5">
+        <div className="space-y-5">
         <Section id="personal" icon={<User className="h-4 w-4" />} title="Personal information" desc="Used to work out your calorie and protein targets.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><Label htmlFor="nm">Full name</Label><Input id="nm" value={name} onChange={e => setName(e.target.value)} /></div>
@@ -132,6 +133,11 @@ export default function Settings() {
             <div><Label>Restrictions & allergies</Label><div className="flex flex-wrap gap-2">{RESTRICTIONS.map(r => <Chip key={r} active={p.food_restrictions.includes(r)} onClick={() => toggle('food_restrictions', r)}>{r}</Chip>)}</div></div>
           </div>
         </Section>
+          {/* Phones: the profile's save button stays in reach while editing these sections */}
+          <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-1 rounded-2xl border border-line bg-ink-850/95 p-2 shadow-pop backdrop-blur lg:hidden">
+            <Button full onClick={saveProfile} loading={saving} icon={<Save className="h-4 w-4" />}>Save changes</Button>
+          </div>
+        </div>
         <Section id="target" icon={<Gauge className="h-4 w-4" />} title="Calorie target" desc="How your daily calories are worked out.">
           <AdaptiveSettings />
         </Section>
@@ -182,8 +188,8 @@ export default function Settings() {
               <Button variant="secondary" onClick={exportData} loading={exporting} icon={<Download className="h-4 w-4" />}>Export my data</Button>
             </div>
             <div className="flex gap-5 text-sm text-fg-muted">
-              <Link to="/privacy" className="hover:text-fg">Privacy policy</Link>
-              <Link to="/terms" className="hover:text-fg">Terms of use</Link>
+              <Link to="/privacy" className="inline-block py-2.5 hover:text-fg">Privacy policy</Link>
+              <Link to="/terms" className="inline-block py-2.5 hover:text-fg">Terms of use</Link>
             </div>
           </div>
         </Section>

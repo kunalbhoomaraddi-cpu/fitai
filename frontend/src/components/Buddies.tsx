@@ -99,7 +99,7 @@ export function BuddiesCard() {
     <Card>
       <CardHeader title="Workout buddies" icon={<Users className="h-4 w-4" />}
         subtitle={o.buddies.length ? 'Your buddies this week' : 'Train with a friend and keep each other going'}
-        action={<Link to="/buddies" className="text-[13px] font-medium text-lime hover:underline">{o.buddies.length ? 'Manage' : 'Add a buddy'}</Link>} />
+        action={<Link to="/buddies" className="-my-2 inline-block py-3 text-[13px] font-medium text-lime hover:underline">{o.buddies.length ? 'Manage' : 'Add a buddy'}</Link>} />
       <div className="px-5 pb-2">
         {o.nudges.length > 0 && (
           <div className="mt-1 flex flex-wrap items-center gap-3 rounded-xl border border-lime/25 bg-lime/[0.06] px-4 py-3">

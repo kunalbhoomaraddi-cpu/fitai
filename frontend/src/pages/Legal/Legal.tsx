@@ -11,7 +11,7 @@ export const PRIVACY_CONTACT = 'kunalbhoomaraddi@gmail.com'
 function LegalShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line-soft">
+      <header className="border-b border-line-soft pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
           <Link to="/" aria-label="FitAI home"><Logo /></Link>
           <div className="flex gap-5 text-sm text-fg-muted">

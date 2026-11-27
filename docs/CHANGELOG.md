@@ -2,6 +2,19 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 27 Nov 2026: mobile first
+
+Every page and dialog was checked at 320, 360 and 390 px wide with touch emulation, then fixed:
+
+- **No more zooming on iPhone.** Every text box, picker and set cell uses 16 px text on phones (iOS zooms the page into anything smaller). Number fields open the number keypad.
+- **Bigger tap targets.** On phones, buttons, icon buttons, chips, segmented pickers, the menu and close buttons, set ticks and weight/reps boxes, food-entry actions and the meal plan's food swaps are 40–44 px; desktop keeps the compact sizes.
+- **Notch and home indicator.** The header, menus, sign-in and onboarding screens leave room for the notch in the installed app; sheets keep their buttons above the home indicator. Light mode uses dark status-bar text on iPhone.
+- **Coach chat fits the screen.** It fills exactly the visible space; with the keyboard up the bottom bar hides and the message box stays above the keyboard. On touch keyboards Return adds a line and the arrow sends.
+- **Controls that needed a mouse now work on touch:** deleting a weigh-in (it was invisible on phones), deleting a past conversation, and food-entry edit/delete on tablets.
+- **Rest timer** keeps time against the clock (phones slow timers when you switch apps), buzzes when rest ends on phones that support it, has 44 px Pause / +15s / Skip buttons, and sticks just below the header whatever its height.
+- **Layout:** the meal plan shows today's meals before its settings once a plan exists; Settings has a Save bar that stays above the bottom bar; food names wrap instead of being cut off; milestone descriptions show in full; dashboard stat targets wrap as one piece; the notification panel fits a 320 px screen; the phone menu and coach history are proper dialogs that close with Escape.
+- Food-log entries added with *Say it* are labelled *Described* (they showed as *Custom*).
+
 ## 27 Nov 2026: workout buddies and light mode (v2 batch 4)
 
 - **Workout buddies.** Pair with up to 5 friends by invite code (*Workout buddies* in the menu; share a link like `/buddies?code=K7QM-2XRP`, and the code survives signing in). Each of you sees the other's workout days this week (Monday to Sunday on their own clock), how many workouts their plan has, their streak and when they last trained: never food, weight, measurements, photos, email or coach chats. *Share my workouts* off hides even that. Nudge a buddy once a day; nudges show on their dashboard and in the bell. Either person can end the pairing; deleting an account removes its pairings and nudges, and *Export my data* lists your buddies. The demo shows a sample buddy instead of pairing with real people. New tables `buddy_links` and `buddy_nudges`, new columns `users.buddy_code` and `users.buddy_sharing` (added automatically), `/api/buddies`.

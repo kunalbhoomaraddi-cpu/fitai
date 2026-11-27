@@ -126,7 +126,7 @@ export function DescribeMeal({ open, onClose, date, onAdded }: { open: boolean; 
             <label htmlFor="meal-words" className="sr-only">What you ate</label>
             <textarea id="meal-words" rows={3} maxLength={500} value={text} onChange={e => setText(e.target.value)} lang={SPEECH_LANG[lang]}
               placeholder={`e.g. ${EXAMPLE[lang]}`}
-              className={clsx('w-full resize-none rounded-xl border bg-ink-900 px-4 py-3 text-[15px] text-fg placeholder:text-fg-dim focus:outline-none',
+              className={clsx('w-full resize-none rounded-xl border bg-ink-900 px-4 py-3 text-base text-fg sm:text-[15px] placeholder:text-fg-dim focus:outline-none',
                 listening ? 'border-coral/60' : 'border-line focus:border-lime/60')} />
             {listening && <span className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 text-xs text-coral"><span className="h-2 w-2 animate-pulse rounded-full bg-coral" />Listening</span>}
           </div>

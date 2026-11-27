@@ -127,7 +127,7 @@ export default function ForgotPassword() {
         {error && <Notice tone="warn">{error}{error.startsWith('No FitAI account') && <> Or <Link to="/register" className="font-semibold text-lime hover:underline">create an account</Link>.</>}</Notice>}
         <Button type="submit" size="lg" full loading={busy} icon={busy ? undefined : <ArrowRight className="h-4 w-4" />}>Send reset code</Button>
       </form>
-      <p className="mt-8 text-center text-sm text-fg-muted"><Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-lime hover:underline"><ArrowLeft className="h-3.5 w-3.5" />Back to log in</Link></p>
+      <p className="mt-8 text-center text-sm text-fg-muted"><Link to="/login" className="inline-flex items-center gap-1.5 py-2.5 font-semibold text-lime hover:underline"><ArrowLeft className="h-3.5 w-3.5" />Back to log in</Link></p>
     </AuthShell>
   )
 }

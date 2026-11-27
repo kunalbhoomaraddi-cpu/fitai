@@ -36,15 +36,15 @@ function MealCard({ meal, onRegenerate, onSwap, onComplete, busy }: { meal: Meal
           </div>
           <div className="mt-4 divide-y divide-line-soft rounded-xl border border-line-soft">
             {meal.items.map((it, i) => (
-              <div key={i} className="flex items-center gap-3 px-3 py-2 text-[13px]">
-                <div className="min-w-0 flex-1"><p className="truncate text-fg">{it.name}</p><Meta className="text-[11.5px] text-fg-dim" items={[`${it.grams} g`, `${it.calories} kcal`, `P ${it.protein_g}`, `C ${it.carbs_g}`, `F ${it.fat_g}`]} /></div>
+              <div key={i} className="flex items-center gap-2 py-2 pl-3 pr-1 text-sm sm:gap-3 sm:px-3 sm:text-[13px]">
+                <div className="min-w-0 flex-1"><p className="line-clamp-2 leading-snug text-fg sm:truncate">{it.name}</p><Meta className="text-xs text-fg-dim sm:text-[11.5px]" items={[`${it.grams} g`, `${it.calories} kcal`, `P ${it.protein_g}`, `C ${it.carbs_g}`, `F ${it.fat_g}`]} /></div>
                 {it.food_key && <button onClick={() => onSwap(i)} disabled={!!busy} title="Replace this food" aria-label={`Replace ${it.name}`}
-                  className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-fg-muted transition hover:bg-white/5 hover:text-lime disabled:opacity-40">
+                  className="flex min-h-10 shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-fg-muted transition hover:bg-white/5 hover:text-lime disabled:opacity-40 sm:min-h-0 sm:px-2 sm:text-[11px]">
                   {busy === `swap${meal.slot}-${i}` ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Repeat2 className="h-3 w-3" />}Swap</button>}
               </div>
             ))}
           </div>
-          <button onClick={() => setOpenSteps(o => !o)} className="mt-3 flex items-center gap-1.5 text-xs font-medium text-fg-muted hover:text-fg">
+          <button onClick={() => setOpenSteps(o => !o)} aria-expanded={openSteps} className="mt-1 flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-fg-muted hover:text-fg sm:mt-3 sm:min-h-0 sm:text-xs">
             <ChefHat className="h-3.5 w-3.5" />Preparation<ChevronDown className={clsx('h-3.5 w-3.5 transition', openSteps && 'rotate-180')} />
           </button>
           {openSteps && <p className="mt-2 animate-fade-in text-[13px] leading-relaxed text-fg-muted">{meal.instructions}</p>}
@@ -100,7 +100,7 @@ export default function DietPlanner() {
         actions={<Button variant="secondary" onClick={openHistory} icon={<History className="h-4 w-4" />}>Previous plans</Button>} />
 
       <div className="grid gap-6 xl:grid-cols-[340px_1fr]">
-        <Card className="h-fit xl:sticky xl:top-24">
+        <Card id="plan-settings" className={clsx('h-fit xl:sticky xl:top-24', plan && 'order-last xl:order-none')}>
           <CardHeader title="Plan settings" subtitle="Prefilled from your profile" icon={<Wand2 className="h-4 w-4" />} />
           <div className="space-y-4 p-5">
             {targets.loading ? <Skeleton className="h-24" /> : (

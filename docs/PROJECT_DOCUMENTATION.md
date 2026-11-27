@@ -318,6 +318,7 @@ fitai/
 | TypeScript check and production build | Passed |
 | Browser tests: login code, forgot password, weekly check-in, progress photos, Indian food, exercise demos, type-DELETE confirmation, landing page, training days | All passed |
 | All 13 pages at laptop and phone size (26 screens) | No errors, nothing cut off |
+| Mobile audit: every page and dialog at 320, 360 and 390 px with touch | No sideways scrolling, no text box that makes iPhone zoom, tap targets 40–44 px, coach chat fits above the keyboard, rest timer keeps time |
 | Live site | Website, backend, database, AI coach, email codes, photos and demos working |
 
 **What the backend tests cover**

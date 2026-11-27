@@ -243,8 +243,8 @@ function Viewer({ photo, photos, onSelect, onClose, onChange, onDelete }: {
       <div className="relative">
         <AuthImg key={photo.id} id={photo.id} size="full" alt={`${photo.pose} progress photo`} className="mx-auto max-h-[56vh] w-auto rounded-2xl !object-contain" />
         {sameDay.length > 1 && <>
-          <button aria-label="Previous photo" disabled={idx <= 0} onClick={() => onSelect(sameDay[idx - 1])} className="absolute left-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-snow transition hover:bg-black/80 disabled:opacity-0"><ChevronLeft className="h-5 w-5" /></button>
-          <button aria-label="Next photo" disabled={idx >= sameDay.length - 1} onClick={() => onSelect(sameDay[idx + 1])} className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-snow transition hover:bg-black/80 disabled:opacity-0"><ChevronRight className="h-5 w-5" /></button>
+          <button aria-label="Previous photo" disabled={idx <= 0} onClick={() => onSelect(sameDay[idx - 1])} className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 sm:h-9 sm:w-9 text-snow transition hover:bg-black/80 disabled:opacity-0"><ChevronLeft className="h-5 w-5" /></button>
+          <button aria-label="Next photo" disabled={idx >= sameDay.length - 1} onClick={() => onSelect(sameDay[idx + 1])} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 sm:h-9 sm:w-9 text-snow transition hover:bg-black/80 disabled:opacity-0"><ChevronRight className="h-5 w-5" /></button>
         </>}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -313,7 +313,7 @@ export default function ProgressPhotos() {
                       {ps.map(p => (
                         <button key={p.id} onClick={() => setView(p)} className="group relative overflow-hidden rounded-xl border border-line text-left transition hover:border-lime/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime">
                           <AuthImg id={p.id} size="thumb" alt={`${p.pose} photo, ${d}`} className="aspect-[3/4] w-full transition duration-300 group-hover:scale-[1.03]" />
-                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-snow">{POSE_LABEL[p.pose]}</span>
+                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium text-snow">{POSE_LABEL[p.pose]}</span>
                         </button>
                       ))}
                     </div>

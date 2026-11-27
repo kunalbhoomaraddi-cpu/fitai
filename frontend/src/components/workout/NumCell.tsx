@@ -11,6 +11,6 @@ export function NumCell({ value, onValue, label, placeholder, decimal }: { value
     <input inputMode={decimal ? 'decimal' : 'numeric'} aria-label={label} value={text} placeholder={placeholder}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       onChange={ev => { const t = ev.target.value; if (!/^\d*([.,]\d*)?$/.test(t)) return; setText(t); onValue(parseAmount(t)) }}
-      className="h-9 w-full rounded-lg border border-line bg-ink-900 px-2 text-center tabular-nums text-fg placeholder:text-fg-dim focus:border-lime/60 focus:outline-none" />
+      className="h-11 w-full rounded-lg border border-line bg-ink-900 px-2 text-center text-base tabular-nums sm:h-9 sm:text-sm text-fg placeholder:text-fg-dim focus:border-lime/60 focus:outline-none" />
   )
 }

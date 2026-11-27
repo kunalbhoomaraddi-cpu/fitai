@@ -61,17 +61,17 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.sets} sets</span>
             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.reps} reps</span>
             <span className="flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums"><Timer className="h-3 w-3" />{e.rest_seconds}s</span>
-            <button onClick={() => setDemoOpen(true)} className="flex items-center gap-1 rounded-md bg-lime/10 px-2 py-0.5 font-medium text-lime transition hover:bg-lime/20"><Play className="h-3 w-3" />{hasDemo ? 'Demo' : 'How to'}</button>
+            <button onClick={() => setDemoOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-lime/10 px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-lime transition hover:bg-lime/20"><Play className="h-3 w-3" />{hasDemo ? 'Demo' : 'How to'}</button>
             {onSwap && !(e.sets_done && e.sets_done > 0) && (
-              <button onClick={onSwap} className="flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-0.5 font-medium text-fg-muted transition hover:bg-white/10 hover:text-fg"><ArrowLeftRight className="h-3 w-3" />Swap</button>
+              <button onClick={onSwap} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-fg-muted transition hover:bg-white/10 hover:text-fg"><ArrowLeftRight className="h-3 w-3" />Swap</button>
             )}
           </div>
           {e.swapped_from && <p className="mt-1.5 text-[11.5px] text-fg-dim">Instead of {e.swapped_from}</p>}
         </div>
         {session ? (
-          <button onClick={onToggle} aria-label={e.completed ? 'Mark exercise not done' : 'Mark every set done'} title={e.completed ? 'Mark not done' : 'Mark all sets done'} className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition', e.completed ? 'border-lime bg-lime text-ink-950' : 'border-line-strong text-transparent hover:border-lime/60')}><Check className="h-4 w-4" /></button>
+          <button onClick={onToggle} aria-label={e.completed ? 'Mark exercise not done' : 'Mark every set done'} title={e.completed ? 'Mark not done' : 'Mark all sets done'} className={clsx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition sm:h-9 sm:w-9', e.completed ? 'border-lime bg-lime text-ink-950' : 'border-line-strong text-transparent hover:border-lime/60')}><Check className="h-4 w-4" /></button>
         ) : (
-          <button onClick={() => setOpen(o => !o)} aria-label="Instructions" className="shrink-0 rounded-lg p-2 text-fg-dim hover:bg-white/5 hover:text-fg"><ChevronDown className={clsx('h-4 w-4 transition', open && 'rotate-180')} /></button>
+          <button onClick={() => setOpen(o => !o)} aria-label="Instructions" aria-expanded={open} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 text-fg-dim hover:bg-white/5 hover:text-fg"><ChevronDown className={clsx('h-4 w-4 transition', open && 'rotate-180')} /></button>
         )}
       </div>
       {session && onLog && (
@@ -112,20 +112,20 @@ function SetTable({ e, prev, units, onChange }: { e: Exercise; prev?: SetEntry[]
   }
   return (
     <table className="w-full max-w-2xl text-[14px]">
-      <thead><tr className="text-left text-[12px] text-fg-dim"><th className="w-10 pb-1.5 font-medium">Set</th><th className="pb-1.5 font-medium">Last time</th>{!bodyweight && <th className="w-[26%] pb-1.5 font-medium sm:w-28">{weightUnit(units)}</th>}<th className="w-[22%] pb-1.5 font-medium sm:w-24">{timed ? 'Sec' : 'Reps'}</th><th className="w-11 pb-1.5" /></tr></thead>
+      <thead><tr className="text-left text-[12px] text-fg-dim"><th className="w-8 pb-1.5 pr-1 font-medium sm:w-10">Set</th><th className="pb-1.5 font-medium">Last time</th>{!bodyweight && <th className="w-[26%] pb-1.5 font-medium sm:w-28">{weightUnit(units)}</th>}<th className="w-[22%] pb-1.5 font-medium sm:w-24">{timed ? 'Sec' : 'Reps'}</th><th className="w-12 pb-1.5 sm:w-11" /></tr></thead>
       <tbody>
         {log.map((s, i) => {
           const p = prev?.[i]
           return (
             <tr key={i} className={clsx('transition-colors', s.done && 'bg-lime/[0.06]')}>
               <td className="py-1 pl-1 tabular-nums text-fg-muted">{i + 1}</td>
-              <td className="py-1 tabular-nums text-fg-dim">{p && (p.kg != null || p.reps != null) ? fmtLiftSet(p.kg, p.reps, units, timed) : '–'}</td>
+              <td className="whitespace-nowrap py-1 pr-1 text-[13px] tabular-nums text-fg-dim sm:text-[14px]">{p && (p.kg != null || p.reps != null) ? fmtLiftSet(p.kg, p.reps, units, timed) : '–'}</td>
               {!bodyweight && <td className="py-1 pr-2"><NumCell decimal label={`Set ${i + 1} weight in ${weightUnit(units)}`} value={s.kg == null ? null : liftShow(s.kg, units)}
                 placeholder={e.target?.kg != null ? String(liftShow(e.target.kg, units)) : p?.kg != null ? String(liftShow(p.kg, units)) : ''} onValue={v => set(i, { kg: v == null ? null : liftToKg(v, units) })} /></td>}
               <td className="py-1 pr-2"><NumCell label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} value={s.reps} placeholder={String(e.target?.reps ?? p?.reps ?? firstReps(e.reps) ?? '')}
                 onValue={v => set(i, { reps: v == null ? null : Math.round(v) })} /></td>
               <td className="py-1 text-right"><button onClick={() => tick(i)} aria-pressed={s.done} aria-label={s.done ? `Untick set ${i + 1}` : `Tick set ${i + 1}`}
-                className={clsx('inline-flex h-9 w-9 items-center justify-center rounded-lg border transition', s.done ? 'border-lime bg-lime text-ink-950' : 'border-line text-fg-dim hover:border-lime/60 hover:text-lime')}><Check className="h-4 w-4" /></button></td>
+                className={clsx('inline-flex h-11 w-11 items-center justify-center rounded-lg border transition sm:h-9 sm:w-9', s.done ? 'border-lime bg-lime text-ink-950' : 'border-line text-fg-dim hover:border-lime/60 hover:text-lime')}><Check className="h-4 w-4" /></button></td>
             </tr>
           )
         })}
@@ -135,21 +135,34 @@ function SetTable({ e, prev, units, onChange }: { e: Exercise; prev?: SetEntry[]
 }
 
 function RestTimer({ seconds, onDone }: { seconds: number; onDone: () => void }) {
-  const [left, setLeft] = useState(seconds)
-  const [paused, setPaused] = useState(false)
-  useEffect(() => { setLeft(seconds) }, [seconds])
+  // Counted against the clock, not by ticks: phones slow timers down when you switch apps or the
+  // screen dims, and the rest should still end on time. One state object, always updated from its
+  // latest value, so quick taps (resume then +15s) can't act on a stale copy.
+  type T = { endAt: number; pausedLeft: number | null }
+  const [t, setT] = useState<T>(() => ({ endAt: Date.now() + seconds * 1000, pausedLeft: null }))
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { setT({ endAt: Date.now() + seconds * 1000, pausedLeft: null }) }, [seconds])
+  const left = t.pausedLeft ?? Math.max(0, Math.ceil((t.endAt - now) / 1000))
   useEffect(() => {
-    if (paused) return
-    if (left <= 0) { onDone(); return }
-    const t = setTimeout(() => setLeft(l => l - 1), 1000); return () => clearTimeout(t)
-  }, [left, paused, onDone])
+    if (t.pausedLeft != null) return
+    if (left <= 0) { navigator.vibrate?.([180, 90, 180]); onDone(); return }
+    const id = setTimeout(() => setNow(Date.now()), 250); return () => clearTimeout(id)
+  }, [now, left, t.pausedLeft, onDone])
+  useEffect(() => { const v = () => setNow(Date.now()); document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v) }, [])
+  const togglePause = () => {
+    const at = Date.now(); setNow(at)
+    setT(s => s.pausedLeft == null ? { ...s, pausedLeft: Math.max(0, Math.ceil((s.endAt - at) / 1000)) } : { endAt: at + s.pausedLeft * 1000, pausedLeft: null })
+  }
+  const add = () => setT(s => s.pausedLeft != null ? { ...s, pausedLeft: s.pausedLeft + 15 } : { ...s, endAt: s.endAt + 15000 })
+  const pausedLeft = t.pausedLeft
+  const btn = 'flex h-11 min-w-11 items-center justify-center rounded-xl text-fg-muted transition hover:bg-white/5 hover:text-fg sm:h-9 sm:min-w-9'
   return (
-    <div className="sticky top-[100px] z-20 flex animate-pop items-center gap-3 rounded-2xl border border-lime/40 bg-ink-850/95 p-3 backdrop-blur sm:top-[76px] sm:gap-4 sm:p-4 lg:top-20">
+    <div className="sticky top-[calc(var(--app-header,4rem)+0.5rem)] z-20 flex animate-pop items-center gap-2 rounded-2xl border border-lime/40 bg-ink-850/95 p-3 backdrop-blur sm:gap-4 sm:p-4" role="timer" aria-label={`Rest, ${left} seconds left`}>
       <Ring value={left} max={seconds} size={56} stroke={5}><span className="score text-[24px]">{left}</span></Ring>
-      <div className="min-w-0 flex-1"><p className="font-semibold">Rest</p><p className="hidden text-xs text-fg-muted sm:block">Breathe, sip water, set up for the next set.</p></div>
-      <button onClick={() => setPaused(p => !p)} className="rounded-lg p-2 text-fg-muted hover:text-fg" aria-label={paused ? 'Resume' : 'Pause'}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>
-      <button onClick={() => setLeft(l => l + 15)} className="rounded-lg px-2 py-1 text-xs text-fg-muted hover:text-fg">+15s</button>
-      <button onClick={onDone} className="rounded-lg p-2 text-fg-muted hover:text-fg" aria-label="Skip rest"><X className="h-4 w-4" /></button>
+      <div className="min-w-0 flex-1"><p className="font-semibold">{pausedLeft != null ? 'Paused' : 'Rest'}</p><p className="hidden text-xs text-fg-muted sm:block">Breathe, sip water, set up for the next set.</p></div>
+      <button onClick={togglePause} className={btn} aria-label={pausedLeft != null ? 'Resume rest' : 'Pause rest'}>{pausedLeft != null ? <Play className="h-5 w-5 sm:h-4 sm:w-4" /> : <Pause className="h-5 w-5 sm:h-4 sm:w-4" />}</button>
+      <button onClick={add} className={clsx(btn, 'px-2.5 text-sm font-medium sm:text-xs')} aria-label="Add 15 seconds">+15s</button>
+      <button onClick={onDone} className={btn} aria-label="Skip rest"><X className="h-5 w-5 sm:h-4 sm:w-4" /></button>
     </div>
   )
 }

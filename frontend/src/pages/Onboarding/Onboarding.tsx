@@ -93,7 +93,7 @@ export default function Onboarding() {
   const wUnit = units === 'metric' ? 'kg' : 'lb'
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[380px_1fr]">
+    <div className="grid min-h-screen pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:grid-cols-[380px_1fr]">
       <aside className="relative hidden overflow-hidden border-r border-line-soft lg:block">
         <Photo name="onboarding" alt="Person preparing for a workout" className="absolute inset-0" overlay="strong" />
         <div className="relative z-10 flex h-full flex-col p-8">

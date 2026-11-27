@@ -186,7 +186,7 @@ function AddFood({ open, onClose, meal, date, onAdded, editing }: { open: boolea
                   <p className="mt-1 text-[11px] text-fg-dim">≈ {Math.round(qty)} g total</p></div>
               ) : <div><Label htmlFor="g">Quantity</Label><Input id="g" type="number" min={1} value={grams} onChange={e => setGrams(e.target.value)} suffix="g" /></div>}
               <div className="grid grid-cols-4 gap-2 text-center">
-                {[['kcal', calc.calories], ['Protein', calc.protein_g], ['Carbs', calc.carbs_g], ['Fat', calc.fat_g]].map(([l, v]) => <div key={l as string} className="rounded-xl bg-white/[0.03] py-2"><p className="font-display font-bold tabular-nums">{v as number}</p><p className="text-[10px] text-fg-dim">{l}</p></div>)}
+                {[['kcal', calc.calories], ['Protein', calc.protein_g], ['Carbs', calc.carbs_g], ['Fat', calc.fat_g]].map(([l, v]) => <div key={l as string} className="rounded-xl bg-white/[0.03] py-2"><p className="font-display font-bold tabular-nums">{v as number}</p><p className="text-[11px] text-fg-dim">{l}</p></div>)}
               </div>
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function NutritionTracker() {
                 <div className="grid grid-cols-3 gap-3">
                   {([['Protein', 'protein_g', 'rgb(var(--lime))'], ['Carbs', 'carbs_g', 'rgb(var(--sky))'], ['Fat', 'fat_g', 'rgb(var(--amber))']] as const).map(([l, k2, c]) => (
                     <div key={k2} className="flex flex-col items-center p-2">
-                      <Ring value={d.totals[k2]} max={d.targets[k2]} size={86} stroke={8} color={c}><p className="score text-[26px]">{Math.round(d.totals[k2])}</p><p className="text-[10px] text-fg-dim">of {d.targets[k2]} g</p></Ring>
+                      <Ring value={d.totals[k2]} max={d.targets[k2]} size={86} stroke={8} color={c}><p className="score text-[26px]">{Math.round(d.totals[k2])}</p><p className="text-[11px] text-fg-dim">of {d.targets[k2]} g</p></Ring>
                       <p className="mt-2 text-xs font-medium text-fg-muted">{l}</p>
                     </div>
                   ))}
@@ -315,16 +315,16 @@ export default function NutritionTracker() {
                     {entries.length > 0 && (
                       <div className="divide-y divide-line-soft border-t border-line-soft">
                         {entries.map(e => (
-                          <div key={e.id} className="group flex items-center gap-3 px-5 py-3">
+                          <div key={e.id} className="group flex items-start gap-2 py-3 pl-4 pr-2 sm:items-center sm:gap-3 sm:px-5">
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm">{e.name}</p>
-                              <p className="flex items-center gap-2 text-[11px] text-fg-dim"><Meta items={[`${Math.round(e.quantity_g)} g`, `P ${e.protein_g}`, `C ${e.carbs_g}`, `F ${e.fat_g}`]} />
-                                <Badge className="!py-0">{e.source === 'open_food_facts' ? 'Open Food Facts' : e.source === 'meal_plan' ? 'Meal plan' : e.source === 'meal_photo' ? 'Photo' : e.source === 'reference' ? 'Database' : 'Custom'}</Badge></p>
+                              <p className="line-clamp-2 text-[15px] leading-snug sm:truncate sm:text-sm">{e.name}</p>
+                              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-dim sm:mt-0 sm:text-[11px]"><Meta items={[`${Math.round(e.quantity_g)} g`, `P ${e.protein_g}`, `C ${e.carbs_g}`, `F ${e.fat_g}`]} />
+                                <Badge className="!py-0">{e.source === 'open_food_facts' ? 'Open Food Facts' : e.source === 'meal_plan' ? 'Meal plan' : e.source === 'meal_photo' ? 'Photo' : e.source === 'voice' ? 'Described' : e.source === 'reference' ? 'Database' : 'Custom'}</Badge></p>
                             </div>
-                            <span className="text-sm font-semibold tabular-nums">{Math.round(e.calories)}<span className="ml-0.5 text-[11px] font-normal text-fg-dim">kcal</span></span>
-                            <div className="flex opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
-                              <button aria-label="Edit entry" onClick={() => { setEditing(e); setAdding(e.meal) }} className="rounded-lg p-1.5 text-fg-dim hover:text-fg"><Pencil className="h-3.5 w-3.5" /></button>
-                              <button aria-label="Delete entry" onClick={() => remove(e)} className="rounded-lg p-1.5 text-fg-dim hover:text-coral"><Trash2 className="h-3.5 w-3.5" /></button>
+                            <span className="shrink-0 pt-0.5 text-sm font-semibold tabular-nums sm:pt-0">{Math.round(e.calories)}<span className="ml-0.5 text-[11px] font-normal text-fg-dim">kcal</span></span>
+                            <div className="-my-1.5 flex shrink-0 transition focus-within:opacity-100 sm:my-0 [@media(hover:hover)]:sm:opacity-0 [@media(hover:hover)]:sm:group-hover:opacity-100">
+                              <button aria-label="Edit entry" onClick={() => { setEditing(e); setAdding(e.meal) }} className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-dim hover:text-fg sm:h-8 sm:w-8"><Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" /></button>
+                              <button aria-label="Delete entry" onClick={() => remove(e)} className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-dim hover:text-coral sm:h-8 sm:w-8"><Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" /></button>
                             </div>
                           </div>
                         ))}

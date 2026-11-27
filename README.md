@@ -72,6 +72,7 @@ FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and m
 | **Workout buddies** | Pair with friends by invite code to see each other's workout days and streak (never food or weight) and send a daily nudge; sharing can be switched off |
 | **Progress photos** | Private front, side and back photos with a timeline and a before/after comparison slider |
 | **Weekly check-in** | 0–100 consistency score from workouts, logging days, protein days and weight change, with next week's targets |
+| **Mobile first** | Built for phones: 16 px inputs (no iPhone zoom), 40–44 px tap targets, notch-safe header and sheets, a coach chat that stays above the keyboard, installable as a home-screen app |
 | **Appearance** | Dark by default, with an optional light theme or *Match device* in Settings |
 | **Demo mode** | One click gives a private copy of a 9-week sample account, deleted after 6 hours |
 

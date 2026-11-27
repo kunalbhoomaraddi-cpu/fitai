@@ -34,6 +34,8 @@ export function applyTheme(choice: ThemeChoice = getChoice()) {
   else delete root.dataset.theme
   root.classList.toggle('dark', t === 'dark')
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[t])
+  // iPhone home-screen app reads this at launch: white text over dark, standard dark text over light
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', t === 'light' ? 'default' : 'black-translucent')
   window.dispatchEvent(new CustomEvent(EVENT, { detail: t }))
 }
 

@@ -83,7 +83,7 @@ export default function ProgressTracker() {
         <div className="space-y-5">
           <div className="grid gap-5 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="p-5">
-              <div className="flex items-center justify-between"><p className="font-semibold">Goal progress</p><button onClick={() => { setTarget(String(+(units === 'imperial' ? kgToLb(wa.target_weight_kg) : wa.target_weight_kg).toFixed(1))); setTOpen(true) }} className="flex items-center gap-1 text-xs text-fg-muted hover:text-lime"><Pencil className="h-3 w-3" />Edit target</button></div>
+              <div className="flex items-center justify-between"><p className="font-semibold">Goal progress</p><button onClick={() => { setTarget(String(+(units === 'imperial' ? kgToLb(wa.target_weight_kg) : wa.target_weight_kg).toFixed(1))); setTOpen(true) }} className="-my-2 -mr-2 flex min-h-10 items-center gap-1 px-2 text-[13px] text-fg-muted hover:text-lime sm:text-xs"><Pencil className="h-3 w-3" />Edit target</button></div>
               <div className="mt-4 flex items-center gap-5">
                 <Ring value={wa.goal_progress_pct} max={100} size={130} stroke={11}><p className="score text-[44px]">{Math.round(wa.goal_progress_pct)}%</p><p className="text-[10px] text-fg-dim">complete</p></Ring>
                 <div className="space-y-2.5 text-sm">
@@ -183,7 +183,7 @@ export default function ProgressTracker() {
                 {(achievements.data ?? []).map(x => (
                   <div key={x.code} className={clsx('flex items-center gap-3 rounded-xl border px-3 py-2.5', x.unlocked ? 'border-lime/25 bg-lime/[0.04]' : 'border-line-soft')}>
                     <div className={clsx('flex h-9 w-9 items-center justify-center rounded-lg', x.unlocked ? 'bg-lime text-ink-950' : 'bg-white/[0.04] text-fg-dim')}>{x.unlocked ? <Trophy className="h-4 w-4" /> : <Lock className="h-4 w-4" />}</div>
-                    <div className="min-w-0 flex-1"><p className={clsx('text-sm font-medium', !x.unlocked && 'text-fg-muted')}>{x.title}</p><p className="truncate text-xs text-fg-dim">{x.description}</p></div>
+                    <div className="min-w-0 flex-1"><p className={clsx('text-sm font-medium', !x.unlocked && 'text-fg-muted')}>{x.title}</p><p className="text-xs leading-snug text-fg-dim sm:truncate">{x.description}</p></div>
                     {x.unlocked_at && <Badge tone="lime">{shortDate(x.unlocked_at.slice(0, 10))}</Badge>}
                   </div>
                 ))}
@@ -198,7 +198,7 @@ export default function ProgressTracker() {
                 <div key={r.id} className="group flex items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-white/[0.02]">
                   <span className="text-fg-muted">{new Date(r.recorded_on + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span className="flex items-center gap-3"><b className="tabular-nums">{fmtWeight(r.weight_kg, units)}</b>
-                    <button aria-label="Delete weigh-in" onClick={async () => { await progressApi.removeWeight(r.id); reloadAll(); refresh() }} className="rounded p-1 text-fg-dim opacity-0 transition hover:text-coral group-hover:opacity-100 focus:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button></span>
+                    <button aria-label="Delete weigh-in" onClick={async () => { await progressApi.removeWeight(r.id); reloadAll(); refresh() }} className="-my-2 flex h-10 w-10 items-center justify-center rounded-lg text-fg-dim transition hover:text-coral focus:opacity-100 sm:my-0 sm:h-7 sm:w-7 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"><Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" /></button></span>
                 </div>
               ))}
             </div>

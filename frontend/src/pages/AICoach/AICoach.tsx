@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 import { COACH_LANGUAGES, LANGUAGE_NAME } from '../../utils/language'
 import { useToast } from '../../context/ToastContext'
 import { coachApi, settingsApi } from '../../services/fitai'
+import { useFillHeight, useKeyboardOpen } from '../../hooks/useViewport'
 import type { AIStatus, ChatMessage, CoachLanguage } from '../../types'
 
 const TOOL_LABEL: Record<string, string> = {
@@ -72,6 +73,13 @@ export default function AICoach() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  // On phones the chat fills exactly the visible space (above the bottom bar, or above the keyboard)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const [phone] = useState(() => !window.matchMedia?.('(min-width: 1024px)').matches)
+  const fill = useFillHeight(shellRef, phone)
+  const kb = useKeyboardOpen()
+  // On touch keyboards Return adds a new line; the send button sends (as in other chat apps)
+  const [touch] = useState(() => !!window.matchMedia?.('(pointer: coarse)').matches)
 
   const loadConvs = useCallback(() => coachApi.conversations().then(setConvs).catch(() => undefined), [])
   useEffect(() => {
@@ -125,9 +133,9 @@ export default function AICoach() {
       <div className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
         {convs.length === 0 && <p className="px-3 py-2 text-xs text-fg-dim">Your conversations will appear here.</p>}
         {convs.map(c => (
-          <div key={c.id} className={clsx('group flex items-center gap-1 rounded-xl px-3 py-2 text-[13px] transition', c.id === convId ? 'bg-white/[0.06] text-fg' : 'text-fg-muted hover:bg-white/[0.03] hover:text-fg')}>
-            <button className="min-w-0 flex-1 truncate text-left" onClick={() => open(c.id)}>{c.title}</button>
-            <button aria-label="Delete conversation" onClick={() => remove(c.id)} className="rounded p-1 text-fg-dim opacity-0 transition hover:text-coral group-hover:opacity-100 focus:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
+          <div key={c.id} className={clsx('group flex items-center gap-1 rounded-xl py-1 pl-3 pr-1 text-sm transition lg:py-2 lg:pr-3 lg:text-[13px]', c.id === convId ? 'bg-white/[0.06] text-fg' : 'text-fg-muted hover:bg-white/[0.03] hover:text-fg')}>
+            <button className="min-h-10 min-w-0 flex-1 truncate text-left lg:min-h-0" onClick={() => open(c.id)}>{c.title}</button>
+            <button aria-label="Delete conversation" onClick={() => remove(c.id)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-fg-dim transition hover:text-coral focus:opacity-100 lg:h-7 lg:w-7 [@media(hover:hover)]:lg:opacity-0 [@media(hover:hover)]:lg:group-hover:opacity-100"><Trash2 className="h-4 w-4 lg:h-3.5 lg:w-3.5" /></button>
           </div>
         ))}
       </div>
@@ -135,14 +143,14 @@ export default function AICoach() {
   )
 
   return (
-    <div className="-mx-4 flex h-[calc(100dvh-4rem-5.5rem)] sm:-mx-6 lg:mx-0 lg:h-[calc(100dvh-4rem-2.5rem)] lg:gap-4">
+    <div ref={shellRef} style={fill ? { height: fill } : undefined} className="-mx-4 flex h-[calc(100dvh-4rem-5.5rem)] sm:-mx-6 lg:mx-0 lg:!h-[calc(100dvh-4rem-2.5rem)] lg:gap-4">
       <aside className="hidden w-64 shrink-0 overflow-hidden rounded-2xl border border-line bg-ink-900 lg:block">{History_}</aside>
       {historyOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={() => setHistoryOpen(false)} />
-          <div className="absolute inset-y-0 right-0 w-[290px] animate-fade-in border-l border-line bg-ink-900">
-            <button onClick={() => setHistoryOpen(false)} className="absolute right-3 top-3 z-10 rounded-lg p-1 text-fg-muted" aria-label="Close history"><X className="h-4 w-4" /></button>
-            <div className="h-full pt-10">{History_}</div>
+          <div role="dialog" aria-modal="true" aria-label="Past conversations" className="absolute inset-y-0 right-0 w-[min(290px,85vw)] animate-fade-in border-l border-line bg-ink-900">
+            <button onClick={() => setHistoryOpen(false)} className="absolute right-2 top-[calc(env(safe-area-inset-top)+0.5rem)] z-10 flex h-11 w-11 items-center justify-center rounded-xl text-fg-muted" aria-label="Close history"><X className="h-5 w-5" /></button>
+            <div className="h-full pb-[env(safe-area-inset-bottom)] pt-[calc(env(safe-area-inset-top)+3.5rem)]">{History_}</div>
           </div>
         </div>
       )}
@@ -157,7 +165,7 @@ export default function AICoach() {
           <div className="relative">
             <Languages className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-dim" aria-hidden />
             <select aria-label="Language the coach replies in" value={lang} onChange={e => setLang(e.target.value as CoachLanguage)}
-              className="h-9 appearance-none rounded-lg border border-line bg-ink-900 pl-8 pr-3 text-[13px] text-fg focus:border-lime/60 focus:outline-none">
+              className="h-11 appearance-none rounded-lg border border-line bg-ink-900 pl-8 pr-3 text-base text-fg focus:border-lime/60 focus:outline-none sm:h-9 sm:text-[13px]">
               {COACH_LANGUAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
@@ -218,21 +226,21 @@ export default function AICoach() {
           </div>
         </div>
 
-        <div className="border-t border-line-soft bg-ink-950/60 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="border-t border-line-soft bg-ink-950/60 px-3 py-2.5 backdrop-blur sm:px-6 sm:py-3">
           <div className="mx-auto max-w-3xl">
             {messages.length > 0 && messages.length < 6 && !sending && (
               <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
-                {suggestions.slice(0, 5).map(s => <button key={s} onClick={() => send(s)} className="shrink-0 rounded-full border border-line px-3 py-1 text-xs text-fg-muted transition hover:border-lime/40 hover:text-fg">{s}</button>)}
+                {suggestions.slice(0, 5).map(s => <button key={s} onClick={() => send(s)} className="min-h-9 shrink-0 rounded-full border border-line px-3.5 py-2 text-[13px] text-fg-muted transition hover:border-lime/40 hover:text-fg sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs">{s}</button>)}
               </div>
             )}
             <form onSubmit={e => { e.preventDefault(); send() }} className="flex items-end gap-2 rounded-2xl border border-line bg-ink-850 p-2 transition focus-within:border-lime/50 focus-within:ring-2 focus-within:ring-lime/10">
-              <textarea ref={taRef} value={input} rows={1} maxLength={2000} placeholder="Ask about calories, workouts, progress…" aria-label="Message the coach"
+              <textarea ref={taRef} value={input} rows={1} maxLength={2000} placeholder={phone ? 'Ask your coach…' : 'Ask about calories, workouts, progress…'} aria-label="Message the coach"
                 onChange={e => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px' }}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
-                className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[14.5px] text-fg placeholder:text-fg-dim focus:outline-none" />
-              <Button type="submit" size="md" className="h-10 w-10 !px-0" disabled={!input.trim()} loading={sending} aria-label="Send">{!sending && <ArrowUp className="h-4 w-4" />}</Button>
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !touch) { e.preventDefault(); send() } }}
+                className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-base text-fg sm:min-h-[40px] sm:py-2 sm:text-[14.5px] placeholder:text-fg-dim focus:outline-none" />
+              <Button type="submit" size="md" className="!h-11 !w-11 shrink-0 !px-0 sm:!h-10 sm:!w-10" disabled={!input.trim()} loading={sending} aria-label="Send">{!sending && <ArrowUp className="h-4 w-4" />}</Button>
             </form>
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-fg-dim"><Bot className="h-3 w-3" />General fitness guidance, not medical advice. Numbers come from FitAI's calculators and your logs.</p>
+            <p className={clsx('mt-2 items-center justify-center gap-1.5 text-center text-[11px] text-fg-dim', kb ? 'hidden' : 'flex')}><Bot className="h-3 w-3" />General fitness guidance, not medical advice. Numbers come from FitAI's calculators and your logs.</p>
           </div>
         </div>
       </section>

@@ -40,7 +40,7 @@ export function CalendarRow({ plan: given }: { plan?: WorkoutPlan | null }) {
             <option value="10">10 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option><option value="120">2 hours before</option>
           </Select></label>
           <Button size="sm" icon={<CalendarPlus className="h-4 w-4" />} onClick={download}>Add to my calendar</Button>
-          <a href={googleCalendarUrl(plan, time, window.location.origin)} target="_blank" rel="noreferrer" className="pb-2 text-xs text-lime underline-offset-2 hover:underline">Use Google Calendar instead</a>
+          <a href={googleCalendarUrl(plan, time, window.location.origin)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center pb-1 text-[13px] text-lime underline-offset-2 hover:underline sm:min-h-0 sm:pb-2 sm:text-xs">Use Google Calendar instead</a>
         </div>
       )}
     </div>

@@ -13,7 +13,8 @@ const V: Record<Variant, string> = {
   ghost: 'text-fg-muted hover:text-fg hover:bg-white/[0.04]',
   danger: 'bg-coral/10 text-coral border border-coral/30 hover:bg-coral/20',
 }
-const S: Record<Size, string> = { sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg', md: 'h-10 px-4 text-sm gap-2 rounded-xl', lg: 'h-12 px-6 text-[15px] gap-2 rounded-xl' }
+// Phones get roomier tap targets (40–48 px); from the sm breakpoint up the compact sizes return
+const S: Record<Size, string> = { sm: 'h-10 px-3.5 text-sm gap-1.5 rounded-xl sm:h-8 sm:px-3 sm:text-[13px] sm:rounded-lg', md: 'h-11 px-4 text-sm gap-2 rounded-xl sm:h-10', lg: 'h-12 px-6 text-[15px] gap-2 rounded-xl' }
 
 export function Button({ variant = 'primary', size = 'md', loading, icon, full, className, children, disabled, ...rest }: Props) {
   return (
@@ -29,7 +30,7 @@ export function Button({ variant = 'primary', size = 'md', loading, icon, full, 
 export function IconButton({ className, children, label, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button aria-label={label} title={label} {...rest}
-      className={clsx('inline-flex h-9 w-9 items-center justify-center rounded-xl text-fg-muted transition hover:bg-white/[0.05] hover:text-fg disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60', className)}>
+      className={clsx('inline-flex h-11 w-11 items-center justify-center rounded-xl sm:h-9 sm:w-9 text-fg-muted transition hover:bg-white/[0.05] hover:text-fg disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60', className)}>
       {children}
     </button>
   )

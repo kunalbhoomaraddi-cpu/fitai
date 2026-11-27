@@ -97,17 +97,17 @@ export default function Landing() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ink-950">
       {/* NAV */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line-soft bg-ink-950/90 backdrop-blur">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-line-soft bg-ink-950/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
           <Link to="/" aria-label="FitAI home"><Logo /></Link>
           <nav className="ml-6 hidden items-center gap-7 text-sm text-fg-muted md:flex">
             {NAV.map(([h, l]) => <a key={h} href={h} className="transition hover:text-fg">{l}</a>)}
           </nav>
           <div className="ml-auto hidden items-center gap-3 md:flex">
-            {!home && <Link to="/login" className="px-3 py-2 text-sm font-medium text-fg-muted transition hover:text-fg">Log in</Link>}
+            {!home && <Link to="/login" className="flex h-11 items-center px-3 text-sm font-medium text-fg-muted transition hover:text-fg">Log in</Link>}
             <Link to={home ?? '/register'} className="inline-flex h-10 items-center rounded-xl bg-lime px-4 text-sm font-semibold text-ink-950 transition hover:bg-lime-400">{home ? homeLabel : 'Get started'}</Link>
           </div>
-          <button className="ml-auto rounded-lg p-2 text-fg-muted md:hidden" onClick={() => setMenu(m => !m)} aria-label="Menu">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+          <button className="-mr-2 ml-auto flex h-11 w-11 items-center justify-center rounded-xl text-fg-muted md:hidden" onClick={() => setMenu(m => !m)} aria-label="Menu" aria-expanded={menu}>{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
         {menu && (
           <div className="animate-fade-in border-t border-line-soft px-5 py-4 md:hidden">
@@ -274,7 +274,7 @@ export default function Landing() {
       <footer className="border-t border-line-soft">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-fg-dim sm:flex-row">
           <div className="flex items-center gap-3"><Logo /><span>Your numbers, your plan, your coach.</span></div>
-          <div className="flex gap-6">{home ? <Link to={home} className="hover:text-fg">{homeLabel}</Link> : <><Link to="/login" className="hover:text-fg">Log in</Link><Link to="/register" className="hover:text-fg">Sign up</Link></>}<a href="#faq" className="hover:text-fg">FAQ</a><Link to="/privacy" className="hover:text-fg">Privacy</Link><Link to="/terms" className="hover:text-fg">Terms</Link></div>
+          <div className="flex flex-wrap gap-x-6">{home ? <Link to={home} className="inline-block py-2.5 hover:text-fg">{homeLabel}</Link> : <><Link to="/login" className="inline-block py-2.5 hover:text-fg">Log in</Link><Link to="/register" className="inline-block py-2.5 hover:text-fg">Sign up</Link></>}<a href="#faq" className="inline-block py-2.5 hover:text-fg">FAQ</a><Link to="/privacy" className="inline-block py-2.5 hover:text-fg">Privacy</Link><Link to="/terms" className="inline-block py-2.5 hover:text-fg">Terms</Link></div>
         </div>
         <p className="pb-8 text-center text-xs text-fg-dim">FitAI provides general fitness guidance, not medical advice. © {new Date().getFullYear()} FitAI</p>
       </footer>

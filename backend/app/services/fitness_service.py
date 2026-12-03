@@ -145,7 +145,7 @@ def full_calculation(weight_kg: float, height_cm: float, age: int, gender: str |
     return FullPlan(bmi, bmr, tdee, cal, macros).to_dict()
 
 
-def profile_targets(profile) -> dict:
+def profile_targets(profile, on=None) -> dict:
     """Targets for a FitnessProfile ORM object. During a travel or festival break the calorie target is
     maintenance, so a trip or Diwali week isn't spent fighting a deficit; it goes back after the break."""
     from sqlalchemy.orm import object_session
@@ -172,4 +172,8 @@ def profile_targets(profile) -> dict:
         out["break"] = {"kind": brk.kind, "end_on": brk.end_on.isoformat(), "goal": profile.goal}
         out["calories"]["rationale"] = (f"{BREAK_KINDS.get(brk.kind, 'Break')} mode until "
                                         f"{brk.end_on.strftime('%d %b')}: maintenance calories, then back to your plan.")
+    if getattr(profile, "macro_plan", None):  # your own targets and rest-day carbs (see macro_service)
+        from app.services import macro_service
+        from app.utils.clock import local_today
+        out = macro_service.apply(out, profile, db, on or local_today())
     return out

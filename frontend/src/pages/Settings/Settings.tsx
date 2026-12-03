@@ -1,6 +1,7 @@
 import { tokenStore } from '../../services/api'
 import { Bot, Download, Dumbbell, Gauge, KeyRound, LogOut, Palette, Ruler, Salad, Save, ShieldAlert, Smartphone, User } from 'lucide-react'
 import { AdaptiveSettings } from '../../components/AdaptiveTarget'
+import { MacroTargets } from '../../components/MacroTargets'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Badge, Button, Card, Chip, Input, Label, Modal, Notice, PageHeader, Segmented, Select, Skeleton } from '../../components/ui'
@@ -138,8 +139,9 @@ export default function Settings() {
             <Button full onClick={saveProfile} loading={saving} icon={<Save className="h-4 w-4" />}>Save changes</Button>
           </div>
         </div>
-        <Section id="target" icon={<Gauge className="h-4 w-4" />} title="Calorie target" desc="How your daily calories are worked out.">
+        <Section id="target" icon={<Gauge className="h-4 w-4" />} title="Calorie and macro targets" desc="How your daily calories, protein, carbs and fat are worked out.">
           <AdaptiveSettings />
+          <div className="mt-6 border-t border-line-soft pt-6"><MacroTargets /></div>
         </Section>
         <Section id="units" icon={<Ruler className="h-4 w-4" />} title="Measurement units" desc="Data is stored in metric; display converts automatically.">
           <Segmented options={[['metric', 'Metric (kg, cm)'], ['imperial', 'Imperial (lb, ft/in)']] as const} value={units} onChange={setUnits} />

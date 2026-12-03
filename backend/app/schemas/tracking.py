@@ -15,7 +15,7 @@ class FoodEntryIn(BaseModel):
     protein_g: float = Field(ge=0, le=1000)
     carbs_g: float = Field(ge=0, le=1000)
     fat_g: float = Field(ge=0, le=1000)
-    source: Literal["open_food_facts", "reference", "custom", "meal_plan", "meal_photo", "voice"] = "custom"
+    source: Literal["open_food_facts", "reference", "custom", "meal_plan", "meal_photo", "voice", "repeat"] = "custom"
     source_id: str | None = Field(default=None, max_length=64)
 
 
@@ -97,3 +97,24 @@ class HealthMeasureIn(BaseModel):
 class MeasureEntryIn(BaseModel):
     value: float = Field(ge=-1_000_000, le=1_000_000)
     recorded_on: date | None = None
+
+
+class RepeatIn(BaseModel):
+    entry_id: int
+    weekdays: list[int] | None = Field(default=None, max_length=7)
+
+
+class RepeatUpdate(BaseModel):
+    weekdays: list[int] | None = Field(default=None, max_length=7)
+    active: bool | None = None
+
+
+class MacroTargetsIn(BaseModel):
+    protein_g: float = Field(ge=0, le=1000)
+    carbs_g: float = Field(ge=0, le=2000)
+    fat_g: float = Field(ge=0, le=1000)
+
+
+class MacroPlanIn(BaseModel):
+    custom: MacroTargetsIn | None = None
+    rest_day_carbs_pct: int = Field(default=0, ge=0, le=40)

@@ -228,7 +228,7 @@ def update_session(sid: int, body: UpdateSessionIn, user: User = Depends(require
     if not s or s.user_id != user.id:
         raise HTTPException(404, "Session not found")
     if body.exercises is not None:
-        s.exercises = body.exercises
+        s.exercises = wsvc.clean_session_exercises(body.exercises)
     newly_unlocked = []
     finishing = body.status == "completed" and s.status != "completed"
     # Record what was already unlocked, so the reply lists only achievements this workout earned

@@ -21,6 +21,7 @@ from app.models import (
     FoodEntry,
     HealthMeasure,
     MeasureEntry,
+    RepeatFood,
     Routine,
     User,
     WaterLog,
@@ -171,6 +172,9 @@ def _demo_extras(db: Session, user_id: int, today, days_back: int, rng) -> None:
         {"exercise_id": "lateral_raise", "name": "Lateral Raise", "muscle": "shoulders", "secondary": [], "custom": False, "timed": False, "sets": 3, "reps": "12–15", "rest_seconds": 60},
         {"exercise_id": "tricep_pushdown", "name": "Triceps Pushdown", "muscle": "triceps", "secondary": [], "custom": False, "timed": False, "sets": 3, "reps": "10–12", "rest_seconds": 60},
     ]))
+    # Morning chai repeats every day (today's cup is added when the app opens)
+    db.add(RepeatFood(user_id=user_id, meal="breakfast", name="Masala chai (with milk and sugar)", quantity_g=150, calories=95,
+                      protein_g=3.2, carbs_g=13.5, fat_g=3.3, weekdays=list(range(7)), start_on=today, active=True))
     hr = HealthMeasure(user_id=user_id, name="Resting heart rate", unit="bpm", better="down")
     sleep = HealthMeasure(user_id=user_id, name="Sleep", unit="h", better="up")
     db.add_all([hr, sleep])

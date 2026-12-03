@@ -30,7 +30,7 @@ from app.models import (
     WorkoutPlan,
     WorkoutSession,
 )
-from app.services import buddy_service, fasting_service, measure_service, routine_service
+from app.services import buddy_service, fasting_service, measure_service, repeat_service, routine_service
 from app.utils.clock import local_today
 
 SKIP_COLUMNS = {"hashed_password", "image", "thumb", "user_id"}
@@ -108,6 +108,7 @@ def build_export(db: Session, user: User):
         "fasts": fasting_service.export_rows(db, user.id),
         **routine_service.export_rows(db, user.id),
         "health_measures": measure_service.export_rows(db, user.id),
+        "repeat_foods": repeat_service.export_rows(db, user.id),
         "progress_photos": [{**_row(p), "file": f"photos/{p.taken_on.isoformat()}-{p.pose}-{p.id}.jpg"} for p in photos],
     }
 
@@ -117,7 +118,8 @@ def build_export(db: Session, user: User):
             for n, st in enumerate(ex.get("set_log") or [], 1):
                 if isinstance(st, dict) and st.get("done"):
                     sets.append({"date": (s.get("started_at") or "")[:10], "workout": s.get("name"), "exercise": ex.get("name"),
-                                 "set": n, "kg": st.get("kg"), "reps": st.get("reps")})
+                                 "set": n, "kg": st.get("kg"), "reps": st.get("reps"), "type": st.get("kind") or "normal",
+                                 "rpe": st.get("rpe"), "note": ex.get("note") if n == 1 else None})
 
     out = tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
@@ -125,7 +127,7 @@ def build_export(db: Session, user: User):
         z.writestr("fitai-data.json", json.dumps(data, indent=2, ensure_ascii=False, default=str))
         z.writestr("food_log.csv", _csv(food, ["eaten_on", "meal", "name", "quantity_g", "calories", "protein_g", "carbs_g", "fat_g", "source"]))
         z.writestr("weights.csv", _csv(weights, ["recorded_on", "weight_kg", "note"]))
-        z.writestr("workout_sets.csv", _csv(sets, ["date", "workout", "exercise", "set", "kg", "reps"]))
+        z.writestr("workout_sets.csv", _csv(sets, ["date", "workout", "exercise", "set", "kg", "reps", "type", "rpe", "note"]))
         for p in photos:  # one image in memory at a time
             img = db.scalar(select(ProgressPhoto.image).where(ProgressPhoto.id == p.id))
             if img:

@@ -58,10 +58,12 @@ describe('routine editor', () => {
     expect(screen.getByDisplayValue('30 sec')).toBeInTheDocument()  // timed moves start with a time
     await userEvent.click(screen.getAllByRole('button', { name: 'More sets' })[0])
     await userEvent.click(screen.getByRole('button', { name: 'Move Plank up' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Superset with the next exercise' }))
+    expect(screen.getByRole('button', { name: 'Superset with Landmine Press' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Save routine' }))
     expect(create).toHaveBeenCalledWith('Core and press', [
-      { exercise_id: 'plank', sets: 3, reps: '30 sec', rest_seconds: 60 },
-      { exercise_id: 'c1', sets: 4, reps: '8–12', rest_seconds: 90 },
+      { exercise_id: 'plank', sets: 3, reps: '30 sec', rest_seconds: 60, superset_next: true },
+      { exercise_id: 'c1', sets: 4, reps: '8–12', rest_seconds: 90, superset_next: false },
     ])
     expect(onSaved).toHaveBeenCalled()
   })

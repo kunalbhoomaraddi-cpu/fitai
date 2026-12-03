@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import FoodEntry, SavedMeal, User
 from app.schemas.lifestyle import MealTextIn, WaterIn
-from app.schemas.tracking import CopyMealIn, FoodEntryIn, FoodEntryOut, FoodEntryUpdate, LogSavedMealIn, SavedMealIn
+from app.schemas.tracking import CopyMealIn, FoodEntryIn, FoodEntryOut, FoodEntryUpdate, LogSavedMealIn, RepeatIn, RepeatUpdate, SavedMealIn
 from app.services import (
     fitness_service,
     gap_service,
@@ -17,6 +17,7 @@ from app.services import (
     meal_text_service,
     nutrition_service,
     photo_service,
+    repeat_service,
 )
 from app.services.auth_service import get_current_user, require_profile
 from app.utils.clock import local_today
@@ -62,12 +63,15 @@ def add_water(body: WaterIn, user: User = Depends(require_profile), db: Session 
 def day(d: date | None = Query(default=None, alias="date"), user: User = Depends(require_profile),
         db: Session = Depends(get_db)):
     d = d or local_today()
+    repeat_service.catch_up(db, user.id)
     entries = nutrition_service.day_entries(db, user.id, d)
-    t = fitness_service.profile_targets(user.profile)
+    t = fitness_service.profile_targets(user.profile, d)
     return {**nutrition_service.summarize(entries), "date": d.isoformat(),
             "entries": [FoodEntryOut.model_validate(e).model_dump(mode="json") for e in entries],
+            "repeat_ids": repeat_service.entry_repeats(db, user.id, d),
             "targets": {"calories": t["calories"]["calorie_target"], "protein_g": t["macros"]["protein_g"],
-                        "carbs_g": t["macros"]["carbs_g"], "fat_g": t["macros"]["fat_g"]}}
+                        "carbs_g": t["macros"]["carbs_g"], "fat_g": t["macros"]["fat_g"],
+                        "day_type": t.get("day_type"), "custom": bool((t.get("macro_plan") or {}).get("custom"))}}
 
 
 @router.get("/gap")
@@ -76,7 +80,7 @@ def protein_gap(d: date | None = Query(default=None, alias="date"), user: User =
     """Fill my gap: everyday foods that cover today's remaining protein within the calories left."""
     d = d or local_today()
     totals = nutrition_service.summarize(nutrition_service.day_entries(db, user.id, d))["totals"]
-    t = fitness_service.profile_targets(user.profile)
+    t = fitness_service.profile_targets(user.profile, d)
     p = user.profile
     return {"date": d.isoformat(), **gap_service.suggest(t["macros"]["protein_g"] - totals["protein_g"],
                                                          t["calories"]["calorie_target"] - totals["calories"],
@@ -218,3 +222,35 @@ def log_saved(mid: int, body: LogSavedMealIn, user: User = Depends(get_current_u
 def delete_saved(mid: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.delete(_own_saved(db, user, mid))
     db.commit()
+
+
+# ---------- repeat foods ----------
+
+def _repeat(fn, *args):
+    try:
+        return fn(*args)
+    except repeat_service.RepeatError as e:
+        raise HTTPException(e.status, e.message) from None
+
+
+@router.get("/repeats")
+def repeats(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Foods that log themselves on chosen days."""
+    return [repeat_service.out(r) for r in repeat_service.list_repeats(db, user.id)]
+
+
+@router.post("/repeats", status_code=201)
+def repeat_add(body: RepeatIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Repeat a logged food on the chosen weekdays (0 = Monday; every day if left out)."""
+    return repeat_service.out(_repeat(repeat_service.create_from_entry, db, user.id, body.entry_id, body.weekdays))
+
+
+@router.patch("/repeats/{rid}")
+def repeat_edit(rid: int, body: RepeatUpdate, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return repeat_service.out(_repeat(repeat_service.update, db, user.id, rid, body.weekdays, body.active))
+
+
+@router.delete("/repeats/{rid}", status_code=204)
+def repeat_stop(rid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Stop repeating. Foods it already logged stay in your log."""
+    _repeat(repeat_service.delete, db, user.id, rid)

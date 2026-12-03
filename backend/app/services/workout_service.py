@@ -266,3 +266,40 @@ def travel_workout(goal: str, experience: str, minutes: int = 40) -> dict:
     """A short full-body session needing no equipment: for a hotel room, a terrace or a relative's house."""
     day = generate_plan(goal, experience, 1, ["bodyweight"], minutes, split="full_body")["days"][0]
     return {"name": TRAVEL_WORKOUT, "exercises": day["exercises"]}
+
+
+SET_KINDS = {"normal", "warmup", "drop", "failure"}
+
+
+def clean_session_exercises(exercises: list[dict]) -> list[dict]:
+    """Tidy what the app sends while a workout runs: a short note per exercise, superset links, and for each set
+    its type (normal, warm-up, drop or to failure) and effort (RPE 5–10 in half steps). Anything else is dropped."""
+    out = []
+    for ex in exercises or []:
+        if not isinstance(ex, dict):
+            continue
+        ex = dict(ex)
+        note = ex.get("note")
+        ex["note"] = " ".join(str(note).split())[:300] if note else None
+        if not ex["note"]:
+            ex.pop("note")
+        ex["superset_next"] = bool(ex.get("superset_next"))
+        if not ex["superset_next"]:
+            ex.pop("superset_next")
+        log = []
+        for st in (ex.get("set_log") or [])[:20]:
+            if not isinstance(st, dict):
+                continue
+            st = {k: st.get(k) for k in ("kg", "reps", "done", "kind", "rpe") if k in st}
+            if st.get("kind") not in SET_KINDS or st.get("kind") == "normal":
+                st.pop("kind", None)
+            rpe = st.get("rpe")
+            if isinstance(rpe, (int, float)) and 5 <= rpe <= 10:
+                st["rpe"] = round(rpe * 2) / 2
+            else:
+                st.pop("rpe", None)
+            log.append(st)
+        if "set_log" in ex:
+            ex["set_log"] = log
+        out.append(ex)
+    return out

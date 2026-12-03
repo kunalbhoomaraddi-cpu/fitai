@@ -39,7 +39,7 @@ def _muscles_of(ex: dict) -> tuple[str | None, list[str]]:
 def sets_done(ex: dict) -> int:
     log = ex.get("set_log")
     if isinstance(log, list) and log:
-        return sum(1 for s in log if isinstance(s, dict) and s.get("done"))
+        return sum(1 for s in log if isinstance(s, dict) and s.get("done") and s.get("kind") != "warmup")
     if ex.get("completed"):
         n = ex.get("sets_done") or ex.get("sets") or 0
         return int(n) if isinstance(n, (int, float)) and 0 < n <= 20 else 0
@@ -145,7 +145,7 @@ def weekly_training(db: Session, user_id: int, weeks: int = 26) -> list[dict]:
                 continue
             r["sets"] += sets_done(ex)
             for st in ex.get("set_log") or []:
-                if isinstance(st, dict) and st.get("done") and isinstance(st.get("kg"), (int, float)) and isinstance(st.get("reps"), (int, float)):
+                if isinstance(st, dict) and st.get("done") and st.get("kind") != "warmup" and isinstance(st.get("kg"), (int, float)) and isinstance(st.get("reps"), (int, float)):
                     if 0 < st["kg"] <= 1000 and 0 < st["reps"] <= 1000:
                         r["volume_kg"] += st["kg"] * st["reps"]
         for m, n in session_load(s.exercises).items():

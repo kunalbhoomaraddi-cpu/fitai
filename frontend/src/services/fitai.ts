@@ -1,5 +1,5 @@
 import { api, fetchBlobUrl } from './api'
-import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
+import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, RepeatFood, MacroPlan, ProgressReport, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
 
 export type Verification = { delivery: 'email' | 'console' | 'failed' | 'none'; error?: string; expires_in_minutes?: number; resend_in_seconds?: number }
 type Token = { access_token: string; user: User; verification?: Verification | null }
@@ -31,6 +31,7 @@ export const profileApi = {
   breaks: () => api.get<{ active: Break | null; upcoming: Break[] }>('/profile/breaks'),
   addBreak: (kind: BreakKind, start_on: string, end_on: string, note?: string) => api.post<Break>('/profile/breaks', { kind, start_on, end_on, note: note || null }),
   endBreak: (id: number) => api.post<{ detail: string }>(`/profile/breaks/${id}/end`),
+  setMacros: (plan: MacroPlan) => api.put<any>('/profile/macros', plan),
 }
 export const dashboardApi = { get: (refresh = false) => api.get<any>(`/dashboard${refresh ? '?refresh_recommendation=true' : ''}`) }
 export const coachApi = {
@@ -77,7 +78,7 @@ export const workoutApi = {
   exerciseInfo: (name: string) => api.get<any>(`/workouts/exercise-info?name=${encodeURIComponent(name)}`),
 }
 export type CustomExerciseIn = { name: string; muscle: string; secondary: string[]; kind: ExerciseKind; equipment: string[]; notes?: string | null }
-export type RoutineItemIn = { exercise_id: string; sets: number; reps: string; rest_seconds: number }
+export type RoutineItemIn = { exercise_id: string; sets: number; reps: string; rest_seconds: number; superset_next?: boolean }
 export const routineApi = {
   catalogue: () => api.get<CatalogueExercise[]>('/workouts/catalogue'),
   addExercise: (b: CustomExerciseIn) => api.post<CatalogueExercise>('/workouts/custom-exercises', b),
@@ -116,6 +117,10 @@ export const nutritionApi = {
   addWater: (ml: number) => api.post<WaterDay>('/nutrition/water', { ml }),
   barcode: (code: string) => api.get<{ found: boolean; result: FoodResult | null; warning: string | null }>(`/nutrition/barcode/${code}`),
   describe: (text: string) => api.post<MealTextResult>('/nutrition/describe', { text }),
+  repeats: () => api.get<RepeatFood[]>('/nutrition/repeats'),
+  addRepeat: (entry_id: number, weekdays?: number[]) => api.post<RepeatFood>('/nutrition/repeats', { entry_id, weekdays: weekdays ?? null }),
+  editRepeat: (id: number, b: { weekdays?: number[]; active?: boolean }) => api.patch<RepeatFood>(`/nutrition/repeats/${id}`, b),
+  stopRepeat: (id: number) => api.del<void>(`/nutrition/repeats/${id}`),
   analyzePhoto: (file: Blob) => { const f = new FormData(); f.append('file', file, 'meal.jpg'); return api.upload<MealPhotoResult>('/nutrition/photo', f) },
 }
 export const progressApi = {
@@ -132,6 +137,7 @@ export const progressApi = {
   achievements: () => api.get<Achievement[]>('/progress/achievements'),
   markSeen: () => api.post<void>('/progress/achievements/seen'),
   challenges: () => api.get<Challenge[]>('/progress/challenges'),
+  report: (weeks: number) => api.get<ProgressReport>(`/progress/report?weeks=${weeks}`),
 }
 export const settingsApi = {
   get: () => api.get<any>('/settings'),

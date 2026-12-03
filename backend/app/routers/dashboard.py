@@ -10,7 +10,7 @@ from app.ai.provider import ProviderError, get_provider, quick
 from app.data.quotes import quote_of_the_day
 from app.database import get_db
 from app.models import SavedRecommendation, User, WorkoutPlan
-from app.services import fitness_service, lifestyle_service, nutrition_service, progress_service
+from app.services import fitness_service, lifestyle_service, nutrition_service, progress_service, repeat_service
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
 
@@ -109,9 +109,10 @@ def _daily_recommendation(db: Session, user: User, today_n, targets, analysis, u
 @router.get("")
 def dashboard(refresh_recommendation: bool = False, user: User = Depends(require_profile), db: Session = Depends(get_db)):
     p = user.profile
+    repeat_service.catch_up(db, user.id)  # today's repeat foods count in today's numbers
     calc = fitness_service.profile_targets(p)
     targets = {"calories": calc["calories"]["calorie_target"], "protein_g": calc["macros"]["protein_g"],
-               "carbs_g": calc["macros"]["carbs_g"], "fat_g": calc["macros"]["fat_g"]}
+               "carbs_g": calc["macros"]["carbs_g"], "fat_g": calc["macros"]["fat_g"], "day_type": calc.get("day_type")}
     today_n = nutrition_service.daily_summary(db, user.id, local_today())
     analysis = progress_service.full_analysis(db, user)
     w = analysis["weight"]

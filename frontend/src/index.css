@@ -103,3 +103,9 @@
   table tbody tr:hover { background-color: rgb(var(--tint) / .02); }
   input[type="checkbox"] { cursor: pointer; }
 }
+
+/* Printing (the progress report): plain white paper, no app chrome */
+@media print {
+  html, body { background: #fff !important; color: #111 !important; }
+  @page { margin: 14mm; }
+}

@@ -25,6 +25,7 @@ Authentication: `Authorization: Bearer <access_token>` from `/auth/register`, `/
 | PUT | `/profile` | Create or update (metric values). Completes onboarding |
 | GET | `/profile/targets` | `{bmi, bmr, tdee, calories, macros, disclaimer}` |
 | POST | `/profile/calculate` | Calculator for arbitrary inputs `{weight_kg, height_cm, age, gender, activity_level, goal}` |
+| PUT | `/profile/macros` | `{custom: {protein_g, carbs_g, fat_g} \| null, rest_day_carbs_pct: 0–40}`. Your own targets (at least 1,200 kcal) and lower-carb rest days; returns today's targets with `macro_plan`, `calculated_macros`, `day_type` (training\|rest) and `carb_cycle {training_carbs_g, rest_carbs_g, average_carbs_g, training_days}` |
 | GET | `/profile/adaptive` | Adaptive maintenance estimate: `{enabled, status: ready\|collecting, formula_tdee, tdee, estimated_tdee, logged_days, weigh_ins, weigh_span_days, needs, confidence, avg_intake, weekly_change_kg, difference, capped}` |
 | PUT | `/profile/adaptive` | `{enabled}` → the resulting targets. When on and ready, every target uses the adaptive maintenance |
 | GET | `/profile/breaks` | `{active, upcoming[]}`: travel or festival breaks (`{id, kind, label, start_on, end_on, note, active, days_left}`) |
@@ -195,3 +196,20 @@ A buddy never sees food, weight, measurements, photos, email or coach chats. The
 | DELETE | `/api/photos/{id}` | Permanently deletes. Deleting your account deletes all photos. |
 
 Photos are stored in the database (`progress_photos` table), so they move with it (SQLite locally, Neon in the cloud). Each set of three photos is about 0.5–1 MB.
+
+## Repeat foods
+| Method | Path | Description |
+|---|---|---|
+| GET | `/nutrition/repeats` | Foods that log themselves: `{id, meal, name, quantity_g, calories, protein_g, carbs_g, fat_g, weekdays (0 = Monday), days_text, start_on, active}` |
+| POST | `/nutrition/repeats` | `{entry_id, weekdays?}`: repeat a logged food (every day if `weekdays` is left out). Each due day gets one entry with `source: "repeat"`, added when the food log or dashboard opens (up to 14 days back); a deleted day isn't added again. Up to 30 |
+| PATCH | `/nutrition/repeats/{id}` | `{weekdays?, active?}`: change days, pause or resume |
+| DELETE | `/nutrition/repeats/{id}` | Stop repeating; foods already logged stay |
+
+`GET /nutrition/day` also returns `repeat_ids` (`{entry_id: repeat_id}` for that day) and `targets.day_type` / `targets.custom`.
+
+## Set logging and report
+| Method | Path | Description |
+|---|---|---|
+| PATCH | `/workouts/sessions/{id}` | Each exercise may also carry `note` (≤300 characters) and `superset_next`; each set may carry `kind: warmup\|drop\|failure` and `rpe` (5–10 in half steps). Anything else is dropped. Warm-up sets don't count for records, muscle sets or volume |
+| POST | `/workouts/routines` | Items may set `superset_next` (ignored on the last exercise) |
+| GET | `/progress/report?weeks=4\|8\|12` | Printable summary: `person`, `weight {points, weekly, first, last, change, weigh_ins}`, `food {days_logged, averages, protein_days, calorie_days, targets}`, `training {workouts, per_week, minutes, sets, volume_kg, lifts[]}`, `body[]`, `health[]`, `water`, `fasting`, `note` |

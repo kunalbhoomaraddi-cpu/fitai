@@ -31,7 +31,7 @@ def epley(kg: float, reps: int) -> float:
 def _clean_sets(ex: dict) -> list[tuple[float | None, int]]:
     out = []
     for s in ex.get("set_log") or []:
-        if not isinstance(s, dict) or not s.get("done"):
+        if not isinstance(s, dict) or not s.get("done") or s.get("kind") == "warmup":  # warm-ups never count as records
             continue
         reps = s.get("reps")
         kg = s.get("kg")

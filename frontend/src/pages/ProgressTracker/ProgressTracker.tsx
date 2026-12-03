@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { AlertTriangle, Award, Camera, Bot, CheckCircle2, Info, Lock, Pencil, Plus, Ruler, Scale, Sparkles, Target, Trash2, TrendingDown, TrendingUp, Trophy } from 'lucide-react'
+import { AlertTriangle, FileText, Award, Camera, Bot, CheckCircle2, Info, Lock, Pencil, Plus, Ruler, Scale, Sparkles, Target, Trash2, TrendingDown, TrendingUp, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MeasureChart, WeightChart } from '../../components/charts/LazyCharts'
@@ -78,7 +78,8 @@ export default function ProgressTracker() {
     <div>
       <Celebration fire={confetti} />
       <PageHeader title="Progress" subtitle="Daily weight jumps around with water and salt. Weekly averages show where you are really heading."
-        actions={<Button variant="secondary" onClick={() => nav('/photos')} icon={<Camera className="h-4 w-4" />}>Progress photos</Button>} />
+        actions={<div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => nav('/photos')} icon={<Camera className="h-4 w-4" />}>Progress photos</Button>
+          <Button variant="secondary" onClick={() => nav('/report')} icon={<FileText className="h-4 w-4" />}>Report (PDF)</Button></div>} />
 
       {!a ? <div className="grid grid-cols-1 gap-4 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64 lg:col-span-2" /></div> : (
         <div className="space-y-5">

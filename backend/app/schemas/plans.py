@@ -78,6 +78,7 @@ class RoutineItemIn(BaseModel):
     sets: int = Field(default=3, ge=1, le=10)
     reps: str = Field(default="", max_length=12)
     rest_seconds: int = Field(default=90, ge=0, le=600)
+    superset_next: bool = False  # do this and the next exercise back to back, resting after both
 
 
 class RoutineIn(BaseModel):

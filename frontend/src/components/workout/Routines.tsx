@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, Check, Dumbbell, ListPlus, Minus, Pencil, Play, Plus, Search, Trash2, User as UserIcon, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Dumbbell, Link2, ListPlus, Minus, Pencil, Play, Plus, Search, Trash2, User as UserIcon, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Card, CardHeader, Chip, EmptyState, Input, Label, Modal, Segmented, Select, Skeleton, Textarea } from '../ui'
 import { useToast } from '../../context/ToastContext'
@@ -12,7 +12,7 @@ const GEAR = [['barbell', 'Barbell'], ['dumbbells', 'Dumbbells'], ['kettlebell',
 const KIND_TEXT: Record<ExerciseKind, string> = { weighted: 'Weight and reps', bodyweight: 'Reps only', timed: 'Time' }
 const DEFAULT_REPS: Record<ExerciseKind, string> = { weighted: '8–12', bodyweight: '10–15', timed: '30 sec' }
 
-type Item = { exercise_id: string; name: string; muscle: string; kind: ExerciseKind; custom: boolean; sets: number; reps: string; rest_seconds: number; missing?: boolean }
+type Item = { exercise_id: string; name: string; muscle: string; kind: ExerciseKind; custom: boolean; sets: number; reps: string; rest_seconds: number; missing?: boolean; superset_next?: boolean }
 
 const restText = (s: number) => (s <= 120 ? `${s}s` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s / 60} min`)
 
@@ -134,7 +134,7 @@ export function RoutineEditor({ open, onClose, routine, onSaved, onDeleted }: { 
     routineApi.catalogue().then(setCatalogue).catch(() => undefined)
     setName(routine?.name ?? '')
     setItems((routine?.exercises ?? []).map(x => ({ exercise_id: x.exercise_id, name: x.name, muscle: x.muscle, custom: x.custom, missing: x.missing,
-      kind: x.timed ? 'timed' : 'weighted', sets: x.sets, reps: x.reps, rest_seconds: x.rest_seconds })))
+      kind: x.timed ? 'timed' : 'weighted', sets: x.sets, reps: x.reps, rest_seconds: x.rest_seconds, superset_next: !!x.superset_next })))
   }, [open, routine])
   const add = (e: CatalogueExercise) => setItems(list => [...list, { exercise_id: e.exercise_id, name: e.name, muscle: e.muscle, kind: e.kind, custom: e.custom,
     sets: 3, reps: DEFAULT_REPS[e.kind], rest_seconds: e.kind === 'weighted' ? 90 : 60 }])
@@ -144,7 +144,7 @@ export function RoutineEditor({ open, onClose, routine, onSaved, onDeleted }: { 
     if (!name.trim()) return toast('error', 'Give the routine a name')
     if (items.length === 0) return toast('error', 'Add at least one exercise')
     setBusy(true)
-    const body = items.map(x => ({ exercise_id: x.exercise_id, sets: x.sets, reps: x.reps, rest_seconds: x.rest_seconds }))
+    const body = items.map((x, i) => ({ exercise_id: x.exercise_id, sets: x.sets, reps: x.reps, rest_seconds: x.rest_seconds, superset_next: !!x.superset_next && i < items.length - 1 }))
     try {
       const r = routine ? await routineApi.update(routine.id, name.trim(), body) : await routineApi.create(name.trim(), body)
       toast('success', routine ? 'Routine saved' : 'Routine created', r.name); onSaved(r); onClose()
@@ -189,6 +189,12 @@ export function RoutineEditor({ open, onClose, routine, onSaved, onDeleted }: { 
                         {(REST.includes(x.rest_seconds as (typeof REST)[number]) ? REST : [...REST, x.rest_seconds].sort((a, b) => a - b)).map(s => <option key={s} value={s}>{restText(s)}</option>)}
                       </Select></div>
                   </div>
+                  {i < items.length - 1 && (
+                    <button type="button" onClick={() => patch(i, { superset_next: !x.superset_next })} aria-pressed={!!x.superset_next}
+                      className={clsx('mt-2.5 flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-[13px] transition sm:min-h-8', x.superset_next ? 'bg-sky/15 text-sky' : 'text-fg-dim hover:text-fg')}>
+                      <Link2 className="h-3.5 w-3.5" />{x.superset_next ? `Superset with ${items[i + 1].name}` : 'Superset with the next exercise'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ol>

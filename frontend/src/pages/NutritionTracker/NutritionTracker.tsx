@@ -8,6 +8,7 @@ import { DescribeMeal } from '../../components/nutrition/DescribeMeal'
 import { Badge, Button, Card, CardHeader, ErrorState, Input, Label, MacroRow, Meta, Modal, Notice, PageHeader, Ring, Segmented, Skeleton } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
+import { RepeatFoods, RepeatThis } from '../../components/nutrition/Repeats'
 import { ProteinGap } from '../../components/nutrition/ProteinGap'
 import { FastingBanner, FastingSheet } from '../../components/Fasting'
 import { nutritionApi } from '../../services/fitai'
@@ -24,7 +25,7 @@ function DietDot({ diet }: { diet: string }) {
   return <span title={nonveg ? (diet === 'eggetarian' ? 'Contains egg' : 'Non-vegetarian') : 'Vegetarian'} className={clsx('inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border', nonveg ? 'border-[#c0392b]' : 'border-[#2e8b57]')}><span className={clsx('h-1.5 w-1.5 rounded-full', nonveg ? 'bg-[#c0392b]' : 'bg-[#2e8b57]')} /></span>
 }
 
-function AddFood({ open, onClose, meal, date, onAdded, editing }: { open: boolean; onClose: () => void; meal: MealType; date: string; onAdded: () => void; editing: FoodEntry | null }) {
+function AddFood({ open, onClose, meal, date, onAdded, editing, repeating, onRepeat }: { open: boolean; onClose: () => void; meal: MealType; date: string; onAdded: () => void; editing: FoodEntry | null; repeating?: boolean; onRepeat?: () => void }) {
   const toast = useToast()
   const [mode, setMode] = useState<'search' | 'custom'>('search')
   const [q, setQ] = useState('')
@@ -201,6 +202,7 @@ function AddFood({ open, onClose, meal, date, onAdded, editing }: { open: boolea
           ))}
         </div>
       )}
+      {editing && <div className="mt-5"><RepeatThis entry={editing} repeating={!!repeating} onChanged={() => onRepeat?.()} /></div>}
     </Modal>
   )
 }
@@ -220,7 +222,8 @@ export default function NutritionTracker() {
   const [saving, setSaving] = useState<MealType | null>(null)
   const [mealName, setMealName] = useState('')
 
-  const refresh = () => { day.reload(true); hist.reload(true) }
+  const [repKey, setRepKey] = useState(0)
+  const refresh = () => { day.reload(true); hist.reload(true); setRepKey(k => k + 1) }
   const [fasting, setFasting] = useState(false)
   const [fastKey, setFastKey] = useState(0)
   const copyFromPrev = async (m: MealType) => {
@@ -288,6 +291,13 @@ export default function NutritionTracker() {
                 </div>
               </div>
             </Card>
+            {(d.targets.day_type || d.targets.custom) && (
+              <p className="-mt-2 flex flex-wrap items-center gap-2 px-1 text-[12.5px] text-fg-muted">
+                {d.targets.day_type && <Badge tone={d.targets.day_type === 'training' ? 'lime' : 'sky'}>{d.targets.day_type === 'training' ? 'Training day' : 'Rest day'}</Badge>}
+                {d.targets.day_type === 'rest' ? 'Fewer carbs today; they move to your training days.' : d.targets.day_type === 'training' ? 'Extra carbs today to fuel your workout.' : null}
+                {d.targets.custom && !d.targets.day_type && <span>Your own targets (change them in Settings).</span>}
+              </p>
+            )}
             {date === todayISO() && <ProteinGap date={date} refreshKey={`${d.totals.protein_g}-${d.totals.calories}`} onAdded={refresh} />}
             <div className="stagger space-y-4">
               {MEALS.map(([m, I]) => {
@@ -327,7 +337,7 @@ export default function NutritionTracker() {
                             <div className="min-w-0 flex-1">
                               <p className="line-clamp-2 text-[15px] leading-snug sm:truncate sm:text-sm">{e.name}</p>
                               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-dim sm:mt-0 sm:text-[11px]"><Meta items={[`${Math.round(e.quantity_g)} g`, `P ${e.protein_g}`, `C ${e.carbs_g}`, `F ${e.fat_g}`]} />
-                                <Badge className="!py-0">{e.source === 'open_food_facts' ? 'Open Food Facts' : e.source === 'meal_plan' ? 'Meal plan' : e.source === 'meal_photo' ? 'Photo' : e.source === 'voice' ? 'Described' : e.source === 'reference' ? 'Database' : 'Custom'}</Badge></p>
+                                <Badge className="!py-0" tone={d.repeat_ids?.[e.id] ? 'lime' : undefined}>{d.repeat_ids?.[e.id] || e.source === 'repeat' ? 'Repeats' : e.source === 'open_food_facts' ? 'Open Food Facts' : e.source === 'meal_plan' ? 'Meal plan' : e.source === 'meal_photo' ? 'Photo' : e.source === 'voice' ? 'Described' : e.source === 'reference' ? 'Database' : 'Custom'}</Badge></p>
                             </div>
                             <span className="shrink-0 pt-0.5 text-sm font-semibold tabular-nums sm:pt-0">{Math.round(e.calories)}<span className="ml-0.5 text-[11px] font-normal text-fg-dim">kcal</span></span>
                             <div className="-my-1.5 flex shrink-0 transition focus-within:opacity-100 sm:my-0 [@media(hover:hover)]:sm:opacity-0 [@media(hover:hover)]:sm:group-hover:opacity-100">
@@ -342,6 +352,7 @@ export default function NutritionTracker() {
                 )
               })}
             </div>
+            <RepeatFoods refreshKey={repKey} onChanged={() => { day.reload(true); hist.reload(true) }} />
           </div>
           <div className="space-y-5">
             <Card>
@@ -362,7 +373,8 @@ export default function NutritionTracker() {
           </div>
         </div>
       )}
-      <AddFood open={adding !== null} meal={adding ?? 'breakfast'} date={date} editing={editing} onClose={() => { setAdding(null); setEditing(null) }} onAdded={refresh} />
+      <AddFood open={adding !== null} meal={adding ?? 'breakfast'} date={date} editing={editing} onClose={() => { setAdding(null); setEditing(null) }} onAdded={refresh}
+        repeating={!!(editing && d?.repeat_ids?.[editing.id])} onRepeat={refresh} />
     </div>
   )
 }

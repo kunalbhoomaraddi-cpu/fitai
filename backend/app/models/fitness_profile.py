@@ -29,5 +29,7 @@ class FitnessProfile(TimestampMixin, Base):
     unit_system: Mapped[str] = mapped_column(String(10), default="metric")  # metric|imperial
     # use the maintenance estimated from logged food and weight trend instead of the formula (opt-in)
     adaptive_target: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Your own targets: {custom: {protein_g, carbs_g, fat_g} | None, rest_day_carbs_pct: 0..40}. None = calculated.
+    macro_plan: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     user = relationship("User", back_populates="profile")

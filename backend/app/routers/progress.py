@@ -10,7 +10,7 @@ from app.database import get_db
 from app.models import BodyMeasurement, User, UserAchievement, WeightRecord
 from app.schemas.tracking import HealthMeasureIn, MeasureEntryIn, MeasurementIn, MeasurementOut, TargetWeightIn, WeightIn, WeightOut
 from app.services import measure_service as msvc
-from app.services import progress_service
+from app.services import progress_service, report_service
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
@@ -205,3 +205,11 @@ def measure_log(mid: int, body: MeasureEntryIn, user: User = Depends(require_pro
 @router.delete("/measures/{mid}/entries/{eid}", status_code=204)
 def measure_unlog(mid: int, eid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
     _mcall(msvc.delete_entry, db, user.id, mid, eid)
+
+
+@router.get("/report")
+def report(weeks: int = Query(4, ge=4, le=12), user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """A printable summary of the last 4, 8 or 12 weeks: weight, food, training, measurements and health measures."""
+    if weeks not in report_service.WEEKS:
+        raise HTTPException(422, "Choose 4, 8 or 12 weeks.")
+    return report_service.build(db, user, weeks)

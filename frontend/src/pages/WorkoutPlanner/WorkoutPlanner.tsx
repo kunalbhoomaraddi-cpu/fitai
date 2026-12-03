@@ -1,8 +1,8 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeftRight, Link2, NotebookPen, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Badge, Bar, Button, Card, CardHeader, Celebration, Chip, EmptyState, ErrorState, Label, Modal, Notice, PageHeader, Photo, Ring, Segmented, Select, Skeleton } from '../../components/ui'
+import { Badge, Bar, Button, Card, CardHeader, Celebration, Chip, EmptyState, ErrorState, Label, Modal, Notice, PageHeader, Photo, Ring, Segmented, Select, Skeleton, Switch } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
@@ -16,7 +16,7 @@ import { NumCell } from '../../components/workout/NumCell'
 import { SwapExercise } from '../../components/workout/SwapExercise'
 import { firstReps, targetText } from '../../utils/workout'
 import { routineApi, workoutApi } from '../../services/fitai'
-import type { Exercise, Routine, SetEntry, Units, WorkoutPlan, WorkoutSession } from '../../types'
+import type { Exercise, Routine, SetEntry, SetKind, Units, WorkoutPlan, WorkoutSession } from '../../types'
 import { PlateCalculator } from '../../components/workout/PlateCalculator'
 import { gearOf } from '../../utils/plates'
 import { cap, EQUIPMENT, fmtLiftSet, GOAL_LABEL, liftShow, liftToKg, MUSCLES, planTitle, shortDate, weightUnit } from '../../utils/format'
@@ -44,8 +44,9 @@ function nextWorkoutIndex(plan: WorkoutPlan): number {
   return 0
 }
 
-function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units = 'metric' }: { e: Exercise; index: number; session?: boolean; onToggle?: () => void; prev?: SetEntry[]; onLog?: (log: SetEntry[], tickedNow: boolean) => void; onSwap?: () => void; units?: Units }) {
+function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units = 'metric', prevNote, onNote, onSuperset, linkedFromPrev, rpe }: { e: Exercise; index: number; session?: boolean; onToggle?: () => void; prev?: SetEntry[]; onLog?: (log: SetEntry[], tickedNow: boolean) => void; onSwap?: () => void; units?: Units; prevNote?: string; onNote?: (note: string) => void; onSuperset?: () => void; linkedFromPrev?: boolean; rpe?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [noting, setNoting] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
   const [calcOpen, setCalcOpen] = useState(false)
   const hasDemo = !!demoFor(e.exercise_id)
@@ -53,7 +54,7 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
   const weighted = !(e.equipment.length > 0 && e.equipment.every(q => q === 'bodyweight')) && !/sec/i.test(e.reps)
   const startKg = e.target?.kg ?? [...(e.set_log ?? [])].reverse().find(x => x.kg != null)?.kg ?? null
   return (
-    <div className={clsx('group overflow-hidden rounded-2xl border transition', e.completed ? 'border-lime/40 bg-lime/[0.03]' : 'border-line bg-ink-900/60 hover:border-line-strong')}>
+    <div id={`ex-${index}`} className={clsx('group scroll-mt-[calc(var(--app-header,4rem)+6rem)] overflow-hidden rounded-2xl border transition', e.completed ? 'border-lime/40 bg-lime/[0.03]' : 'border-line bg-ink-900/60 hover:border-line-strong', (e.superset_next || linkedFromPrev) && 'border-l-[3px] border-l-sky/70')}>
       <div className="flex items-center gap-4 p-3 pr-4">
         <button onClick={() => setDemoOpen(true)} aria-label={`Watch ${e.name} demo`} className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-20">
           {hasDemo ? <img src={demoImg(e.exercise_id, 1)} alt="" loading="lazy" className="absolute inset-0 h-full w-full bg-snow object-cover" />
@@ -73,11 +74,19 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
             {session && weighted && (
               <button onClick={() => setCalcOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium text-fg-muted transition hover:bg-white/10 hover:text-fg sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px]"><Calculator className="h-3 w-3" />Warm-up</button>
             )}
+            {onNote && (
+              <button onClick={() => setNoting(v => !v)} aria-expanded={noting} className={clsx('flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1 text-[13px] font-medium transition sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px]', e.note ? 'bg-lime/10 text-lime' : 'bg-white/[0.05] text-fg-muted hover:bg-white/10 hover:text-fg')}><NotebookPen className="h-3 w-3" />Note</button>
+            )}
+            {onSuperset && (
+              <button onClick={onSuperset} aria-pressed={!!e.superset_next} className={clsx('flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1 text-[13px] font-medium transition sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px]', e.superset_next ? 'bg-sky/15 text-sky' : 'bg-white/[0.05] text-fg-muted hover:bg-white/10 hover:text-fg')}><Link2 className="h-3 w-3" />{e.superset_next ? 'Superset with next' : 'Superset'}</button>
+            )}
             {onSwap && !(e.sets_done && e.sets_done > 0) && (
               <button onClick={onSwap} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-fg-muted transition hover:bg-white/10 hover:text-fg"><ArrowLeftRight className="h-3 w-3" />Swap</button>
             )}
           </div>
           {e.swapped_from && <p className="mt-1.5 text-[11.5px] text-fg-dim">Instead of {e.swapped_from}</p>}
+          {session && prevNote && !noting && <p className="mt-1.5 text-[12px] text-fg-muted"><span className="text-fg-dim">Last time's note:</span> {prevNote}</p>}
+          {session && e.note && !noting && <p className="mt-1 text-[12px] text-fg"><span className="text-fg-dim">Note:</span> {e.note}</p>}
         </div>
         {session ? (
           <button onClick={onToggle} aria-label={e.completed ? 'Mark exercise not done' : 'Mark every set done'} title={e.completed ? 'Mark not done' : 'Mark all sets done'} className={clsx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition sm:h-9 sm:w-9', e.completed ? 'border-lime bg-lime text-ink-950' : 'border-line-strong text-transparent hover:border-lime/60')}><Check className="h-4 w-4" /></button>
@@ -85,13 +94,21 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
           <button onClick={() => setOpen(o => !o)} aria-label="Instructions" aria-expanded={open} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 text-fg-dim hover:bg-white/5 hover:text-fg"><ChevronDown className={clsx('h-4 w-4 transition', open && 'rotate-180')} /></button>
         )}
       </div>
+      {noting && onNote && (
+        <div className="border-t border-line-soft px-3 pb-3 pt-3 sm:px-4">
+          <label htmlFor={`note-${index}`} className="mb-1 block text-[12px] text-fg-dim">Note for next time (seat height, grip, how it felt)</label>
+          <textarea id={`note-${index}`} rows={2} maxLength={300} defaultValue={e.note ?? ''} onBlur={ev => onNote(ev.target.value.trim())}
+            className="w-full rounded-xl border border-line bg-ink-900 px-3 py-2 text-base text-fg placeholder:text-fg-dim focus:border-lime/60 focus:outline-none sm:text-sm" placeholder={prevNote || 'e.g. Seat at 4, narrow grip'} />
+          <Button size="sm" variant="secondary" className="mt-2" onClick={() => setNoting(false)}>Done</Button>
+        </div>
+      )}
       {session && onLog && (
         <div className="border-t border-line-soft px-3 pb-2 pt-3 sm:px-4">
           {e.target && (() => { const tt = targetText(e.target, units); return (
             <p className="mb-3 flex items-start gap-2 text-[13px] leading-snug"><TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-lime" aria-hidden />
               <span><span className="font-semibold text-lime">{tt.head}</span> <span className="text-fg-muted">{tt.why}</span></span></p>
           ) })()}
-          <SetTable e={e} prev={prev} units={units} onChange={onLog} />
+          <SetTable e={e} prev={prev} units={units} onChange={onLog} rpe={rpe} />
         </div>
       )}
       {open && !session && (
@@ -108,14 +125,20 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
 
 
 /** Hevy-style set table: last time's numbers on the left, today's kg and reps, one tap to tick a set. */
-function SetTable({ e, prev, units, onChange }: { e: Exercise; prev?: SetEntry[]; units: Units; onChange: (log: SetEntry[], tickedNow: boolean) => void }) {
+const KIND_NEXT: Record<string, SetKind | undefined> = { normal: 'warmup', warmup: 'drop', drop: 'failure', failure: undefined }
+const KIND_TEXT: Record<string, string> = { normal: 'normal set', warmup: 'warm-up set', drop: 'drop set', failure: 'set to failure' }
+const KIND_LETTER: Record<string, string> = { warmup: 'W', drop: 'D', failure: 'F' }
+
+function SetTable({ e, prev, units, onChange, rpe }: { e: Exercise; prev?: SetEntry[]; units: Units; onChange: (log: SetEntry[], tickedNow: boolean) => void; rpe?: boolean }) {
+  const [ask, setAsk] = useState<number | null>(null)  // set just ticked: offer the effort buttons under it
   const timed = /sec/i.test(e.reps)
   const bodyweight = e.equipment.length > 0 && e.equipment.every(q => q === 'bodyweight')
   const log: SetEntry[] = Array.from({ length: e.sets }, (_, i) => e.set_log?.[i] ?? { kg: null, reps: null, done: false })
   const set = (i: number, patch: Partial<SetEntry>, ticked = false) => onChange(log.map((s, j) => (j === i ? { ...s, ...patch } : s)), ticked)
   const tick = (i: number) => {
     const s = log[i]
-    if (s.done) return set(i, { done: false })
+    if (s.done) { if (ask === i) setAsk(null); return set(i, { done: false }) }
+    if (rpe) setAsk(i)
     // Ticking an empty set uses the placeholder values, like a paper log: last time's numbers, else the planned reps.
     const p = prev?.[i] ?? prev?.[prev.length - 1]
     const t = e.target
@@ -124,13 +147,20 @@ function SetTable({ e, prev, units, onChange }: { e: Exercise; prev?: SetEntry[]
   }
   return (
     <table className="w-full max-w-2xl text-[14px]">
-      <thead><tr className="text-left text-[12px] text-fg-dim"><th className="w-8 pb-1.5 pr-1 font-medium sm:w-10">Set</th><th className="pb-1.5 font-medium">Last time</th>{!bodyweight && <th className="w-[26%] pb-1.5 font-medium sm:w-28">{weightUnit(units)}</th>}<th className="w-[22%] pb-1.5 font-medium sm:w-24">{timed ? 'Sec' : 'Reps'}</th><th className="w-12 pb-1.5 sm:w-11" /></tr></thead>
+      <thead><tr className="text-left text-[12px] text-fg-dim"><th className="w-9 pb-1.5 pr-1 font-medium sm:w-10">Set</th><th className="pb-1.5 font-medium">Last time</th>{!bodyweight && <th className="w-[26%] pb-1.5 font-medium sm:w-28">{weightUnit(units)}</th>}<th className="w-[22%] pb-1.5 font-medium sm:w-24">{timed ? 'Sec' : 'Reps'}</th><th className="w-12 pb-1.5 sm:w-11" /></tr></thead>
       <tbody>
         {log.map((s, i) => {
           const p = prev?.[i]
           return (
-            <tr key={i} className={clsx('transition-colors', s.done && 'bg-lime/[0.06]')}>
-              <td className="py-1 pl-1 tabular-nums text-fg-muted">{i + 1}</td>
+            <Fragment key={i}>
+            <tr className={clsx('transition-colors', s.done && 'bg-lime/[0.06]')}>
+              <td className="py-1 pl-0.5">
+                <button type="button" onClick={() => set(i, { kind: KIND_NEXT[s.kind ?? 'normal'] })} aria-label={`Set ${i + 1}: ${KIND_TEXT[s.kind ?? 'normal']}. Tap to change the set type`}
+                  className={clsx('flex h-11 min-w-8 flex-col items-center justify-center rounded-lg tabular-nums sm:h-9', s.kind === 'warmup' ? 'text-amber' : s.kind === 'drop' ? 'text-sky' : s.kind === 'failure' ? 'text-coral' : 'text-fg-muted')}>
+                  <span className="text-[14px] font-semibold leading-none">{s.kind ? KIND_LETTER[s.kind] : i + 1}</span>
+                  {s.rpe != null && <span className="mt-0.5 text-[10px] leading-none text-fg-dim">@{s.rpe}</span>}
+                </button>
+              </td>
               <td className="whitespace-nowrap py-1 pr-1 text-[13px] tabular-nums text-fg-dim sm:text-[14px]">{p && (p.kg != null || p.reps != null) ? fmtLiftSet(p.kg, p.reps, units, timed) : '–'}</td>
               {!bodyweight && <td className="py-1 pr-2"><NumCell decimal label={`Set ${i + 1} weight in ${weightUnit(units)}`} value={s.kg == null ? null : liftShow(s.kg, units)}
                 placeholder={e.target?.kg != null ? String(liftShow(e.target.kg, units)) : p?.kg != null ? String(liftShow(p.kg, units)) : ''} onValue={v => set(i, { kg: v == null ? null : liftToKg(v, units) })} /></td>}
@@ -139,6 +169,19 @@ function SetTable({ e, prev, units, onChange }: { e: Exercise; prev?: SetEntry[]
               <td className="py-1 text-right"><button onClick={() => tick(i)} aria-pressed={s.done} aria-label={s.done ? `Untick set ${i + 1}` : `Tick set ${i + 1}`}
                 className={clsx('inline-flex h-11 w-11 items-center justify-center rounded-lg border transition sm:h-9 sm:w-9', s.done ? 'border-lime bg-lime text-ink-950' : 'border-line text-fg-dim hover:border-lime/60 hover:text-lime')}><Check className="h-4 w-4" /></button></td>
             </tr>
+            {rpe && ask === i && s.done && (
+              <tr><td colSpan={5} className="pb-2 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`How hard was set ${i + 1}?`}>
+                  <span className="mr-1 text-[12px] text-fg-dim">How hard?</span>
+                  {[6, 7, 8, 9, 10].map(v => (
+                    <button key={v} type="button" onClick={() => { set(i, { rpe: v }); setAsk(null) }} aria-pressed={s.rpe === v}
+                      className={clsx('h-10 min-w-10 rounded-lg border px-2 text-[13px] font-medium tabular-nums transition sm:h-8 sm:min-w-8', s.rpe === v ? 'border-lime bg-lime text-ink-950' : 'border-line text-fg-muted hover:border-lime/60')}>{v}</button>
+                  ))}
+                  <span className="ml-1 text-[11px] text-fg-dim">10 = nothing left</span>
+                </div>
+              </td></tr>
+            )}
+            </Fragment>
           )
         })}
       </tbody>
@@ -184,6 +227,10 @@ function ActiveSession({ s, onChange, onFinish, onAbandon, onSwap, units }: { s:
   const [now, setNow] = useState(Date.now())
   const [rest, setRest] = useState<number | null>(null)
   const [prev, setPrev] = useState<Record<string, SetEntry[]>>({})
+  const [prevNotes, setPrevNotes] = useState<Record<string, string>>({})
+  const [next, setNext] = useState<string | null>(null)  // "Superset: now do X"
+  const [rpe, setRpe] = useState(() => { try { return localStorage.getItem('fitai.rpe') === '1' } catch { return false } })
+  const toggleRpe = (v: boolean) => { setRpe(v); try { localStorage.setItem('fitai.rpe', v ? '1' : '0') } catch { /* private mode */ } }
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
   // Keep the phone screen on while training, so it doesn't lock between sets. Re-acquired after switching apps.
   useEffect(() => {
@@ -199,11 +246,13 @@ function ActiveSession({ s, onChange, onFinish, onAbandon, onSwap, units }: { s:
   useEffect(() => {
     workoutApi.history().then(list => {
       const m: Record<string, SetEntry[]> = {}
+      const notes: Record<string, string> = {}
       for (const w of list) for (const x of w.exercises) {
-        const logged = (x.set_log ?? []).filter(st => st.done && (st.kg != null || st.reps != null))
+        const logged = (x.set_log ?? []).filter(st => st.done && (st.kg != null || st.reps != null) && st.kind !== 'warmup')
         if (logged.length && !m[x.exercise_id]) m[x.exercise_id] = logged
+        if (x.note && !notes[x.exercise_id]) notes[x.exercise_id] = x.note
       }
-      setPrev(m)
+      setPrev(m); setPrevNotes(notes)
     }).catch(() => undefined)
   }, [])
   const elapsed = Math.max(0, Math.floor((now - new Date(s.started_at).getTime()) / 1000))
@@ -219,10 +268,23 @@ function ActiveSession({ s, onChange, onFinish, onAbandon, onSwap, units }: { s:
       </div>
       <div className="space-y-3 p-4 sm:p-5">
         <Bar value={done} max={s.exercises.length} height="h-2" />
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-1">
+          <span className="text-[13px] text-fg-muted">Rate how hard each set felt (RPE)</span>
+          <Switch checked={rpe} onChange={toggleRpe} label="Rate effort for each set" />
+        </div>
         {rest !== null && <RestTimer seconds={rest} onDone={() => setRest(null)} />}
+        {next && rest === null && (
+          <div className="sticky top-[calc(var(--app-header,4rem)+0.5rem)] z-20 flex animate-pop items-center gap-3 rounded-2xl border border-sky/40 bg-ink-850/95 p-3 backdrop-blur">
+            <Link2 className="h-5 w-5 shrink-0 text-sky" /><p className="min-w-0 flex-1 text-sm"><span className="text-fg-muted">Superset, no rest:</span> <b>{next}</b></p>
+            <button onClick={() => setNext(null)} aria-label="Hide" className="flex h-11 w-11 items-center justify-center rounded-xl text-fg-muted hover:text-fg sm:h-9 sm:w-9"><X className="h-4 w-4" /></button>
+          </div>
+        )}
         {s.exercises.map((e, i) => (
-          <ExerciseRow key={`${i}-${e.exercise_id}`} e={e} index={i} session units={units}
-            prev={prev[e.exercise_id]} onSwap={() => setSwapping(i)}
+          <ExerciseRow key={`${i}-${e.exercise_id}`} e={e} index={i} session units={units} rpe={rpe}
+            prev={prev[e.exercise_id]} onSwap={() => setSwapping(i)} prevNote={prevNotes[e.exercise_id]}
+            onNote={note => update(i, { note: note || undefined })}
+            onSuperset={i < s.exercises.length - 1 ? () => update(i, { superset_next: !e.superset_next }) : undefined}
+            linkedFromPrev={!!s.exercises[i - 1]?.superset_next}
             onToggle={() => {
               const all = !e.completed
               const log = Array.from({ length: e.sets }, (_, k) => ({ ...(e.set_log?.[k] ?? { kg: null, reps: null }), done: all }))
@@ -231,7 +293,22 @@ function ActiveSession({ s, onChange, onFinish, onAbandon, onSwap, units }: { s:
             onLog={(log, ticked) => {
               const n = log.filter(x => x.done).length
               update(i, { set_log: log, sets_done: n, completed: n >= e.sets })
-              if (ticked && n < e.sets) setRest(e.rest_seconds)
+              if (!ticked) return
+              // Supersets: go straight to the next exercise in the group; rest only after the last one.
+              const partner = e.superset_next ? s.exercises[i + 1] : undefined
+              if (partner && !partner.completed) {
+                setRest(null); setNext(partner.name)
+                document.getElementById(`ex-${i + 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                return
+              }
+              let head = i
+              while (head > 0 && s.exercises[head - 1]?.superset_next) head--
+              const groupLeft = head < i && s.exercises.slice(head, i).some(x => !x.completed)
+              setNext(null)
+              if (n < e.sets || groupLeft) {
+                setRest(e.rest_seconds)
+                if (groupLeft) document.getElementById(`ex-${head}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
             }} />
         ))}
         <div className="flex flex-wrap justify-between gap-2 pt-2">

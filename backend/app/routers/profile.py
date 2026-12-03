@@ -8,7 +8,8 @@ from app.database import get_db
 from app.models import Break, FitnessProfile, User, WeightRecord
 from app.schemas.lifestyle import AdaptiveIn, BreakIn
 from app.schemas.profile import CalcIn, ProfileIn, ProfileOut
-from app.services import fitness_service, lifestyle_service
+from app.schemas.tracking import MacroPlanIn
+from app.services import fitness_service, lifestyle_service, macro_service
 from app.services.auth_service import get_current_user, require_profile
 from app.utils.clock import local_today
 
@@ -59,6 +60,18 @@ def adaptive(user: User = Depends(require_profile), db: Session = Depends(get_db
 def set_adaptive(body: AdaptiveIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
     """Turns the adaptive calorie target on or off; returns the resulting targets."""
     user.profile.adaptive_target = body.enabled
+    db.commit()
+    return fitness_service.profile_targets(user.profile)
+
+
+@router.put("/macros")
+def set_macros(body: MacroPlanIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Your own protein, carbs and fat in grams (or null for calculated targets), and how much to lower carbs on
+    rest days (0–40%; training days get the difference back). Returns today's targets."""
+    try:
+        user.profile.macro_plan = macro_service.clean(body.custom.model_dump() if body.custom else None, body.rest_day_carbs_pct)
+    except macro_service.MacroError as e:
+        raise HTTPException(422, e.message) from None
     db.commit()
     return fitness_service.profile_targets(user.profile)
 

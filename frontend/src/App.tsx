@@ -21,6 +21,7 @@ const ProgressTracker = lazy(() => import('./pages/ProgressTracker/ProgressTrack
 const ProgressPhotos = lazy(() => import('./pages/ProgressPhotos/ProgressPhotos'))
 const Checkins = lazy(() => import('./pages/Checkins/Checkins'))
 const Settings = lazy(() => import('./pages/Settings/Settings'))
+const Report = lazy(() => import('./pages/Report/Report'))
 const Privacy = lazy(() => import('./pages/Legal/Legal').then(m => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal/Legal').then(m => ({ default: m.Terms })))
 
@@ -71,6 +72,7 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/onboarding" element={<Protected needsProfile={false}><Onboarding /></Protected>} />
+        <Route path="/report" element={<Protected><Report /></Protected>} />
         <Route element={<Protected><AppLayout /></Protected>}>
           <Route path="/dashboard" element={<Suspense fallback={<PageSkeleton />}><Dashboard /></Suspense>} />
           <Route path="/coach" element={<Suspense fallback={<PageSkeleton />}><AICoach /></Suspense>} />

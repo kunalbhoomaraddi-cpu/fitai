@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import JSON, Date, Float, ForeignKey, Index, Integer, String
+from sqlalchemy import JSON, Boolean, Date, Float, ForeignKey, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -24,6 +24,37 @@ class FoodEntry(TimestampMixin, Base):
     fat_g: Mapped[float] = mapped_column(Float)
     source: Mapped[str] = mapped_column(String(30), default="custom")  # open_food_facts|reference|custom|meal_plan
     source_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class RepeatFood(TimestampMixin, Base):
+    """A food logged automatically on chosen weekdays ("chai every morning"). Each day it is added once;
+    deleting that day's entry doesn't bring it back."""
+    __tablename__ = "repeat_foods"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    meal: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(200))
+    quantity_g: Mapped[float] = mapped_column(Float)
+    calories: Mapped[float] = mapped_column(Float)
+    protein_g: Mapped[float] = mapped_column(Float)
+    carbs_g: Mapped[float] = mapped_column(Float)
+    fat_g: Mapped[float] = mapped_column(Float)
+    source_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    weekdays: Mapped[list] = mapped_column(JSON, default=list)  # 0 = Monday ... 6 = Sunday
+    start_on: Mapped[date] = mapped_column(Date)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class RepeatLog(Base):
+    """Marks that a repeat food was added on a day, so it is never added twice."""
+    __tablename__ = "repeat_logs"
+    __table_args__ = (UniqueConstraint("repeat_id", "on_date", name="uq_repeat_day"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    repeat_id: Mapped[int] = mapped_column(ForeignKey("repeat_foods.id", ondelete="CASCADE"), index=True)
+    on_date: Mapped[date] = mapped_column(Date)
+    entry_id: Mapped[int | None] = mapped_column(ForeignKey("food_entries.id", ondelete="SET NULL"), nullable=True)
 
 
 class SavedMeal(TimestampMixin, Base):

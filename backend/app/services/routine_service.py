@@ -163,7 +163,10 @@ def _build_items(db: Session, user_id: int, items: list[dict]) -> list[dict]:
                     "custom": src["custom"], "timed": src["timed"],
                     "sets": int(sets) if isinstance(sets, (int, float)) and 1 <= sets <= 10 else 3,
                     "reps": _reps(it.get("reps", ""), src["timed"]),
-                    "rest_seconds": int(rest) if isinstance(rest, (int, float)) and 0 <= rest <= 600 else 90})
+                    "rest_seconds": int(rest) if isinstance(rest, (int, float)) and 0 <= rest <= 600 else 90,
+                    "superset_next": bool(it.get("superset_next"))})
+    if out:
+        out[-1]["superset_next"] = False  # the last exercise has nothing after it to pair with
     return out
 
 
@@ -246,7 +249,8 @@ def from_session(db: Session, user_id: int, sid: int, name: str | None) -> Routi
     for ex in s.exercises or []:
         n = sets_done(ex)
         if n:
-            items.append({"exercise_id": ex.get("exercise_id"), "sets": n, "reps": ex.get("reps", ""), "rest_seconds": ex.get("rest_seconds", 90)})
+            items.append({"exercise_id": ex.get("exercise_id"), "sets": n, "reps": ex.get("reps", ""), "rest_seconds": ex.get("rest_seconds", 90),
+                          "superset_next": bool(ex.get("superset_next"))})
     items = [i for i in items if _source(db, user_id, str(i["exercise_id"] or ""))]
     if not items:
         raise RoutineError(422, "Nothing was logged in that workout, so there's nothing to save.")
@@ -267,6 +271,7 @@ def session_exercises(db: Session, r: Routine) -> list[dict]:
                     "equipment": src.get("equipment") or (["bodyweight"] if it.get("timed") else ["machines"]),
                     "instructions": src.get("instructions") or "Your own exercise.", "image": f"muscle-{it['muscle']}",
                     "sets": it["sets"], "reps": it["reps"], "rest_seconds": it["rest_seconds"], "completed": False,
+                    **({"superset_next": True} if it.get("superset_next") else {}),
                     **({"custom": True} if it.get("custom") else {})})
     r.last_used_at = utcnow()
     return out

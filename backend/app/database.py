@@ -78,9 +78,13 @@ def run_light_migrations() -> None:
                 conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_buddy_code ON users (buddy_code)"))
                 conn.execute(text("ALTER TABLE users ADD COLUMN buddy_sharing BOOLEAN NOT NULL DEFAULT TRUE"))
     if "fitness_profiles" in insp.get_table_names():
-        if "adaptive_target" not in {c["name"] for c in insp.get_columns("fitness_profiles")}:
+        fp_cols = {c["name"] for c in insp.get_columns("fitness_profiles")}
+        if "adaptive_target" not in fp_cols:
             with engine.begin() as conn:  # adaptive calorie target is opt-in: off for everyone at first
                 conn.execute(text("ALTER TABLE fitness_profiles ADD COLUMN adaptive_target BOOLEAN NOT NULL DEFAULT FALSE"))
+        if "macro_plan" not in fp_cols:  # your own macro targets and rest-day carbs (empty = calculated)
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE fitness_profiles ADD COLUMN macro_plan JSON NULL"))
     # PostgreSQL enforces VARCHAR lengths (SQLite doesn't): widen columns that grew in later versions
     if engine.dialect.name == "postgresql":
         widen = {("workout_plans", "generated_by"): 100, ("diet_plans", "generated_by"): 100,

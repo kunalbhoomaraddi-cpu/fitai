@@ -58,7 +58,7 @@ export interface DietPlan {
 export interface Exercise {
   exercise_id: string; name: string; muscle: string; secondary: string[]; equipment: string[]; instructions: string
   image: string; sets: number; reps: string; rest_seconds: number; completed: boolean; sets_done?: number; set_log?: SetEntry[]; target?: SetTarget
-  swapped_from?: string
+  swapped_from?: string; note?: string; superset_next?: boolean
 }
 export interface WorkoutDay { index: number; weekday: string; name: string; focus: string[]; duration_minutes: number; exercises: Exercise[] }
 export interface WorkoutPlan {
@@ -72,7 +72,8 @@ export interface WorkoutSession {
 export interface AIStatus { active_provider: string; model: string; is_real_llm: boolean; configured: Record<string, boolean>; message: string | null }
 
 /** One logged set during a workout: weight in kg (null for bodyweight), reps done, and whether it is ticked. */
-export interface SetEntry { kg: number | null; reps: number | null; done: boolean }
+export type SetKind = 'warmup' | 'drop' | 'failure'
+export interface SetEntry { kg: number | null; reps: number | null; done: boolean; kind?: SetKind; rpe?: number }
 
 /** A food the user logged recently, offered for one-tap re-logging. */
 export interface RecentFood { name: string; quantity_g: number; calories: number; protein_g: number; carbs_g: number; fat_g: number; source: string; source_id: string | null; meal: string }
@@ -158,7 +159,7 @@ export interface TrainingWeek { week_start: string; workouts: number; sets: numb
 /** Your own exercises and routines. */
 export type ExerciseKind = 'weighted' | 'bodyweight' | 'timed'
 export interface CatalogueExercise { exercise_id: string; name: string; muscle: string; secondary: string[]; kind: ExerciseKind; equipment: string[]; custom: boolean; id?: number; notes?: string | null }
-export interface RoutineItem { exercise_id: string; name: string; muscle: string; secondary: string[]; custom: boolean; timed: boolean; sets: number; reps: string; rest_seconds: number; missing?: boolean }
+export interface RoutineItem { exercise_id: string; name: string; muscle: string; secondary: string[]; custom: boolean; timed: boolean; sets: number; reps: string; rest_seconds: number; missing?: boolean; superset_next?: boolean }
 export interface Routine { id: number; name: string; exercises: RoutineItem[]; muscles: string[]; sets: number; minutes: number; last_used_at: string | null; created_at: string | null }
 
 /** Health measures you track yourself. */
@@ -170,4 +171,25 @@ export interface HealthMeasure {
 }
 export interface HealthMeasureDetail extends HealthMeasure {
   range: MeasureRange; points: { id: number; date: string; value: number }[]; stats: { min: number; max: number; average: number } | null
+}
+
+/** A food that logs itself on chosen weekdays. */
+export interface RepeatFood { id: number; meal: MealType; name: string; quantity_g: number; calories: number; protein_g: number; carbs_g: number; fat_g: number; weekdays: number[]; days_text: string; start_on: string; active: boolean }
+
+/** Your own targets and lower-carb rest days. */
+export interface MacroPlan { custom: { protein_g: number; carbs_g: number; fat_g: number } | null; rest_day_carbs_pct: number }
+export interface CarbCycle { training_carbs_g?: number; rest_carbs_g?: number; average_carbs_g?: number; training_days?: string[]; rest_day_carbs_pct: number; needs_plan?: boolean }
+
+/** The printable progress report. */
+export interface ProgressReport {
+  weeks: number; start: string; end: string
+  person: { name: string; age: number; gender: string | null; height_cm: number; goal: string; target_weight_kg: number; diet: string; experience: string }
+  weight: { points: { date: string; kg: number }[]; weekly: { week_start: string; avg_weight_kg: number; entries: number }[]; first: number | null; last: number | null; change: number | null; weigh_ins: number }
+  food: { days_logged: number; days_total: number; calories: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null; protein_days: number; calorie_days: number; targets: { calories: number; protein_g: number; carbs_g: number; fat_g: number } }
+  training: { workouts: number; per_week: number; minutes: number; sets: number; volume_kg: number; lifts: { name: string; kind: string; unit: string; first: number; last: number; best_label: string; prs: number; sessions: number }[] }
+  body: { name: string; first: number; last: number; change: number }[]
+  health: { name: string; unit: string; readings: number; first: number; last: number; average: number; low: number; high: number }[]
+  water: { days: number; average_ml: number | null }
+  fasting: { fasts: number; average_hours: number | null }
+  note: string
 }

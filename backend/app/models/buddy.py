@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, ForeignKey, Integer, UniqueConstraint
+from datetime import date
+
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -24,3 +26,25 @@ class BuddyNudge(TimestampMixin, Base):
     from_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     to_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     seen: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
+class BuddyChallenge(TimestampMixin, Base):
+    """A friendly competition among buddies over a fixed period. Only workout numbers are compared
+    (workouts, sets or minutes), never food or weight, like everything else buddies see."""
+    __tablename__ = "buddy_challenges"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(60))
+    metric: Mapped[str] = mapped_column(String(12))  # workouts | sets | minutes
+    start_on: Mapped[date] = mapped_column(Date)
+    end_on: Mapped[date] = mapped_column(Date)
+
+
+class ChallengeMember(TimestampMixin, Base):
+    __tablename__ = "challenge_members"
+    __table_args__ = (UniqueConstraint("challenge_id", "user_id", name="uq_challenge_member"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    challenge_id: Mapped[int] = mapped_column(ForeignKey("buddy_challenges.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)

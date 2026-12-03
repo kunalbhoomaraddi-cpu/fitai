@@ -1,7 +1,8 @@
 """Workout buddies: pair with a friend by invite code and keep each other going.
 
 What a buddy can see is deliberately small: your first name, which days you trained this week, how
-many workouts you planned, and your current streak. Never food, weight, measurements, photos, email
+many workouts you planned, your current streak, your workout and set totals this week (the leaderboard), and
+your total in challenges you join (see challenge_service.py). Never food, weight, measurements, photos, email
 or anything the coach knows. "Share my workouts" off hides even that (they see your first name only).
 Either person can end the pairing at any time; deleting an account removes its pairings and nudges."""
 import re
@@ -193,6 +194,10 @@ def export_rows(db: Session, user: User) -> list[dict]:
     for lk in _links(db, user.id):
         other = db.get(User, lk.user_b_id if lk.user_a_id == user.id else lk.user_a_id)
         out.append({"buddy": first_name(other), "since": lk.created_at.date().isoformat()})
+    from app.models import BuddyChallenge, ChallengeMember
+    for c in db.scalars(select(BuddyChallenge).join(ChallengeMember, ChallengeMember.challenge_id == BuddyChallenge.id)
+                        .where(ChallengeMember.user_id == user.id)):
+        out.append({"challenge": c.title, "metric": c.metric, "from": c.start_on.isoformat(), "to": c.end_on.isoformat()})
     return out
 
 

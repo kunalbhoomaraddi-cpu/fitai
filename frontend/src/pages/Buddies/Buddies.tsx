@@ -8,6 +8,8 @@ import { useAsync } from '../../hooks/useAsync'
 import { buddyApi } from '../../services/fitai'
 import type { Buddy } from '../../types'
 
+import { BuddyChallenges, Leaderboard } from '../../components/BuddyChallenges'
+
 export const PENDING_CODE_KEY = 'fitai.buddy-code'
 
 function inviteLink(code: string) {
@@ -86,6 +88,9 @@ export default function Buddies() {
             </div>
           </Card>
 
+          <Leaderboard rows={o.leaderboard ?? []} />
+          <BuddyChallenges challenges={o.challenges ?? []} demo={o.demo} canCreate={o.buddies.length > 0} onChanged={() => q.reload(true)} />
+
           {!o.demo && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
@@ -116,14 +121,15 @@ export default function Buddies() {
           <Card>
             <CardHeader title="What buddies see" icon={<EyeOff className="h-4 w-4" />} />
             <div className="space-y-4 p-5 pt-1 text-sm text-fg-muted">
-              <p>Your first name, the days you worked out this week, how many workouts your plan has, and your current streak.
+              <p>Your first name, the days you worked out this week, how many workouts your plan has, your current streak, and your
+                workouts and sets this week. In challenges you join, they see your total for that challenge (workouts, sets or minutes).
                 They never see your food, weight, measurements, photos, email or anything you tell the coach.</p>
               <div className="flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3">
                 <span className="font-medium text-fg">Share my workouts with buddies</span>
                 <Switch checked={o.sharing} disabled={o.demo || busy === 'sharing'} label="Share my workouts with buddies"
                   onChange={v => run('sharing', () => buddyApi.setSharing(v), v ? 'Buddies can see your workouts' : 'Your workouts are now hidden from buddies')} />
               </div>
-              {!o.sharing && <p className="text-xs text-fg-dim">Buddies see only your first name until you turn this back on.</p>}
+              {!o.sharing && <p className="text-xs text-fg-dim">Buddies see only your first name until you turn this back on. In challenges your total shows as "Not sharing".</p>}
             </div>
           </Card>
         </>

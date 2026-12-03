@@ -10,7 +10,7 @@ from app.database import get_db
 from app.models import BodyMeasurement, User, UserAchievement, WeightRecord
 from app.schemas.tracking import HealthMeasureIn, MeasureEntryIn, MeasurementIn, MeasurementOut, TargetWeightIn, WeightIn, WeightOut
 from app.services import measure_service as msvc
-from app.services import progress_service, report_service
+from app.services import pattern_service, progress_service, report_service
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
@@ -213,3 +213,11 @@ def report(weeks: int = Query(4, ge=4, le=12), user: User = Depends(require_prof
     if weeks not in report_service.WEEKS:
         raise HTTPException(422, "Choose 4, 8 or 12 weeks.")
     return report_service.build(db, user, weeks)
+
+
+@router.get("/patterns")
+def patterns(weeks: int = Query(8, ge=4, le=12), user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Patterns from your own logs (workout vs rest days, weekends, losing weeks, missed days, sleep, breakfast)."""
+    if weeks not in pattern_service.WEEKS:
+        raise HTTPException(422, "Choose 4, 8 or 12 weeks.")
+    return pattern_service.build(db, user, weeks)

@@ -52,7 +52,7 @@ export function Privacy() {
           <li><span className="text-fg">Profile:</span> age, sex, height, weight, activity level, goal, diet type, food preferences and allergies, training experience and equipment.</li>
           <li><span className="text-fg">What you log:</span> meals, water, fasts, workouts and sets, the routines and exercises you create, body weight and measurements, health measures you choose to track (such as resting heart rate, sleep or blood sugar), check-ins, travel or festival breaks you set, and progress photos.</li>
           <li><span className="text-fg">Coach chats:</span> the messages you send the AI coach and its replies.</li>
-          <li><span className="text-fg">Workout buddies:</span> who you've paired with, your invite code, whether you share your workouts with them, and nudges you send or receive.</li>
+          <li><span className="text-fg">Workout buddies:</span> who you've paired with, your invite code, whether you share your workouts with them, nudges you send or receive, and challenges you start or join.</li>
           <li><span className="text-fg">Technical:</span> your time zone (so "today" is your today), and short-lived sign-in codes and attempt counters that stop abuse. Your light or dark appearance choice stays in your browser.</li>
         </ul>
         <p>Some of this, such as weight, measurements, the health measures you track and allergies, is health information. We treat all of it as private.</p>
@@ -87,7 +87,7 @@ export function Privacy() {
       </Sec>
 
       <Sec title="Workout buddies">
-        <p>Nothing is shared unless you pair with someone using an invite code. A buddy sees only your first name, the days you worked out this week, how many workouts your plan has, and your current streak. They never see your food, weight, measurements, photos, email or coach chats. You can hide even that with <span className="text-fg">Share my workouts</span>, and either of you can end the pairing at any time. Deleting your account removes your pairings and nudges.</p>
+        <p>Nothing is shared unless you pair with someone using an invite code. A buddy sees only your first name, the days you worked out this week, how many workouts your plan has, your current streak, and your workout and set totals this week. In a challenge you join, the other members see your total for it (workouts, sets or minutes). They never see your food, weight, measurements, photos, email or coach chats. You can hide even that with <span className="text-fg">Share my workouts</span>, and either of you can end the pairing at any time. Deleting your account removes your pairings, nudges and challenges.</p>
       </Sec>
 
       <Sec title="How long we keep it">

@@ -213,3 +213,12 @@ Photos are stored in the database (`progress_photos` table), so they move with i
 | PATCH | `/workouts/sessions/{id}` | Each exercise may also carry `note` (≤300 characters) and `superset_next`; each set may carry `kind: warmup\|drop\|failure` and `rpe` (5–10 in half steps). Anything else is dropped. Warm-up sets don't count for records, muscle sets or volume |
 | POST | `/workouts/routines` | Items may set `superset_next` (ignored on the last exercise) |
 | GET | `/progress/report?weeks=4\|8\|12` | Printable summary: `person`, `weight {points, weekly, first, last, change, weigh_ins}`, `food {days_logged, averages, protein_days, calorie_days, targets}`, `training {workouts, per_week, minutes, sets, volume_kg, lifts[]}`, `body[]`, `health[]`, `water`, `fasting`, `note` |
+
+## Patterns and challenges
+| Method | Path | Description |
+|---|---|---|
+| GET | `/progress/patterns?weeks=4\|8\|12` | `{patterns[{key, title, text, tone: watch\|info\|good, tip, unit, focus, compare[{label, value}]}], logged_days, workouts, needs[], note}`. Keys: `protein_rest_days`, `weekends`, `weight_weeks`, `missed_day`, `sleep`, `breakfast`; each appears only with enough data in both groups |
+| GET | `/buddies` | Also returns `leaderboard[{id, name, you, workouts, sets, rank}]` (this week; buddies not sharing are left out) and `challenges[{id, title, metric, unit, start_on, end_on, status: upcoming\|active\|finished, days_left, starts_in, creator, is_creator, joined, members[{id, name, you, value, hidden, rank}], leaders, winners}]` |
+| POST | `/buddies/challenges` | `{metric: workouts\|sets\|minutes, weeks: 1\|2\|4, start: today\|monday, title?}`. Needs a buddy; up to 3 running at once; you join automatically. Not in the demo |
+| POST | `/buddies/challenges/{id}/join` | Join a buddy's challenge (404 if you're not their buddy; 409 once finished) |
+| POST | `/buddies/challenges/{id}/leave` | Leave; the creator leaving ends it for everyone |

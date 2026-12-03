@@ -58,3 +58,10 @@ class FastEditIn(BaseModel):
     started_at: dt.datetime | None = None
     ended_at: dt.datetime | None = None
     target_hours: int | None = Field(default=None, ge=10, le=24)
+
+
+class ChallengeIn(BaseModel):
+    metric: str = Field(pattern="^(workouts|sets|minutes)$")
+    weeks: int = Field(default=1, ge=1, le=4)
+    start: str = Field(default="today", pattern="^(today|monday)$")
+    title: str | None = Field(default=None, max_length=60)

@@ -2,6 +2,15 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 3 Dec 2026: patterns and buddy challenges (Batch B)
+
+- **Your patterns** (Progress): side-by-side comparisons from your own logs over 4, 8 or 12 weeks, each shown only when both sides have enough days: protein on workout vs rest days, weekend vs weekday calories, calories in weeks your weight went down vs other weeks, your most-missed planned training day, workout size after 7+ hours of sleep (if you track sleep), and how much protein comes at breakfast. Each says *Worth a look*, *Good to know* or *Going well*, with a short tip where it helps. Patterns describe what happened together, not causes. Nothing comes from the AI.
+- **Buddy challenges** (Buddies): start a 1, 2 or 4 week challenge on workouts, sets (warm-ups don't count) or minutes, from today or next Monday. All your buddies can see and join it; the board ranks everyone, and a finished challenge names the winner for two weeks. Up to 3 at once; the person who started it can end it.
+- **Weekly leaderboard** (Buddies): you and your buddies, ranked by workouts since Monday with sets breaking ties.
+- Privacy stays the same: only workout numbers are compared, never food or weight. With *Share my workouts* off, your total shows as *Not sharing* and you leave the leaderboard. The privacy policy and *What buddies see* now say this.
+- The demo shows a sample challenge and leaderboard with the made-up buddy Priya.
+- Tests: 273 backend (12 new) and 71 frontend (6 new), plus a new phone browser test with two real accounts.
+
 ## 3 Dec 2026: your own targets, repeat foods, better set logging and a printable report (Batch A)
 
 Four more features other apps charge for (Cronometer Gold, MyFitnessPal Premium, Hevy Pro), free in FitAI.
@@ -11,7 +20,7 @@ Four more features other apps charge for (Cronometer Gold, MyFitnessPal Premium,
 - **Better set logging** (Workouts): tap a set number to mark it warm-up (W), drop set (D) or to failure (F); warm-ups don't count towards records, muscle sets or volume. Switch on *Rate how hard each set felt* to log RPE 6–10 after each set. Add a note per exercise; next time it shows as *Last time's note*. Link an exercise to the next as a **superset**: ticking a set takes you to its partner with no rest, and the rest timer starts after the pair. Routines can save supersets too.
 - **Printable report** (Progress, *Report (PDF)*): the last 4, 8 or 12 weeks on one page: weight with weekly averages, food averages against targets, workouts and lift progress, body and health measures, water and fasting. *Save as PDF* prints it on white paper with no app menus.
 - Fixed while testing: opening the food log loads today and yesterday at once, and both tried to add the day's repeat foods; the second now backs off instead of failing.
-- Tests: 261 backend (11 new) and 65 frontend (5 new), plus a new phone browser test for all four features.
+- Tests: 273 backend (11 new) and 65 frontend (5 new), plus a new phone browser test for all four features.
 
 ## 3 Dec 2026: muscle map, routines and long-term progress (Group 2)
 
@@ -22,7 +31,7 @@ Three features that other fitness apps keep for paying members, free in FitAI.
 - **Long-term charts**: weight from 1 month to all time, lifts from 3 months to all time, and a new *Training over time* chart (workouts, sets or weight moved per week, up to 2 years). Long ranges show the year on the axis.
 - **Health measures** (Progress): track resting heart rate, sleep, steps, body fat, blood sugar, blood pressure, energy or anything you name. Each has its own chart with 1M–All ranges, lowest/average/highest, and a 30-day change that says whether it's moving the right way. Obvious typos (a heart rate of 650) are refused.
 - The demo account includes a sample routine, a custom exercise and two tracked measures. Data export and account deletion cover all of it, and the privacy policy lists health measures.
-- Tests: 261 backend (17 new) and 60 frontend (7 new); a new phone browser test covers each feature end to end.
+- Tests: 273 backend (17 new) and 60 frontend (7 new); a new phone browser test covers each feature end to end.
 
 ## 3 Dec 2026: full check, phone polish
 
@@ -68,7 +77,7 @@ Every page and dialog was checked at 320, 360 and 390 px wide with touch emulati
 ## 27 Nov 2026: smarter targets, voice logging, weekly recap (v2 batch 3)
 
 - **Adaptive calorie target (opt-in).** FitAI estimates your real maintenance from the last 4 weeks: average calories on fully logged days, corrected by your weight trend (a straight-line fit, about 7,700 kcal per kg). It needs 10 logged days and 5 weigh-ins over 10+ days, blends with the formula until 3 weeks of data, stays within 25% of the formula, and keeps the safety floors. Turn it on in Settings, then *Calorie target*, or from the dashboard suggestion that appears when your real number differs by 100 kcal or more. Breaks use the adaptive maintenance too. New column `fitness_profiles.adaptive_target` (added automatically), `GET/PUT /api/profile/adaptive`.
-- **Say what you ate.** On the Food log, *Say it*: tap the microphone (English, हिन्दी or ಕನ್ನಡ, using the browser's speech recognition) or type, e.g. "two rotis, a bowl of dal and a glass of milk". The AI splits it into foods and portions; calories come from FitAI's food database; you review and add. Without AI, a built-in reader handles plain English, uses household servings (1 medium roti = 40 g, 1 glass = 261 ml, 1 almond = 1.2 g) and says which foods it couldn't find. Logged entries are tagged `voice`. `POST /api/nutrition/describe`.
+- **Say what you ate.** On the Food log, *Say it*: tap the microphone (English, हिन्दी or ಕನ್ನಡ, using the browser's speech recognition) or type, e.g. "two rotis, a bowl of dal and a glass of milk". The AI splits it into foods and portions; calories come from FitAI's food database; you review and add. Without AI, a built-in reader handles plain English, uses household servings (1 medium roti = 40 g, 1 glass = 273 ml, 1 almond = 1.2 g) and says which foods it couldn't find. Logged entries are tagged `voice`. `POST /api/nutrition/describe`.
 - **Weekly recap.** Monday to Sunday: workouts against plan, time, sets, volume and change from the week before, new personal records, average calories and protein against targets, weight change, water and the streak, with a one-line highlight. On the Progress page (last week or this week so far), and on the dashboard from Monday to Wednesday. *Share* makes a 1080×1350 image for WhatsApp or Instagram. `GET /api/progress/recap?which=last|this`.
 - **Search ranking:** a food's name parts count as exact names, so "curd" finds Curd / Dahi before Curd Rice.
 - Privacy policy: says that spoken meals are turned into text by the browser's speech service (Google in Chrome and Android, Apple in Safari) and that FitAI only receives the words.
@@ -89,7 +98,7 @@ Every page and dialog was checked at 320, 360 and 390 px wide with touch emulati
 
 ## 26 Nov 2026: everyday features (v2 batch 2)
 
-- **Water tracker.** A Water card on the dashboard: one tap per glass (261 ml), with undo. The goal is about 35 ml per kg of body weight, rounded to a glass and kept between 2 and 4 litres. New table `water_logs` and `GET/POST /api/nutrition/water`.
+- **Water tracker.** A Water card on the dashboard: one tap per glass (273 ml), with undo. The goal is about 35 ml per kg of body weight, rounded to a glass and kept between 2 and 4 litres. New table `water_logs` and `GET/POST /api/nutrition/water`.
 - **Quick weigh-in** from the dashboard, in kg or lb, without opening Progress.
 - **Swap an exercise mid-workout.** Machine taken, or something doesn't feel right? *Swap* offers exercises for the same muscle (then close ones) using only your equipment, keeps the planned sets, and sets today's target from the last time you did the new one. Not offered once sets are logged, so nothing is lost. `GET /api/workouts/sessions/{id}/alternatives`, `POST /api/workouts/sessions/{id}/swap`.
 - **Streak freezes.** Every 7 workouts in a streak earns a freeze (up to 2). A freeze covers one extra missed day automatically, so one busy week doesn't wipe out a long streak. Shown next to the streak on the dashboard.

@@ -1,5 +1,5 @@
 import { api, fetchBlobUrl } from './api'
-import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, RepeatFood, MacroPlan, ProgressReport, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
+import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, RepeatFood, MacroPlan, ProgressReport, BuddyChallenge, ChallengeMetric, PatternsResult, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
 
 export type Verification = { delivery: 'email' | 'console' | 'failed' | 'none'; error?: string; expires_in_minutes?: number; resend_in_seconds?: number }
 type Token = { access_token: string; user: User; verification?: Verification | null }
@@ -138,6 +138,7 @@ export const progressApi = {
   markSeen: () => api.post<void>('/progress/achievements/seen'),
   challenges: () => api.get<Challenge[]>('/progress/challenges'),
   report: (weeks: number) => api.get<ProgressReport>(`/progress/report?weeks=${weeks}`),
+  patterns: (weeks: number) => api.get<PatternsResult>(`/progress/patterns?weeks=${weeks}`),
 }
 export const settingsApi = {
   get: () => api.get<any>('/settings'),
@@ -196,6 +197,9 @@ export const buddyApi = {
   remove: (id: number) => api.del<void>(`/buddies/${id}`),
   nudge: (id: number) => api.post<{ detail: string }>(`/buddies/${id}/nudge`),
   nudgesSeen: () => api.post<{ detail: string }>('/buddies/nudges/seen'),
+  createChallenge: (b: { metric: ChallengeMetric; weeks: number; start: 'today' | 'monday'; title?: string }) => api.post<BuddyChallenge>('/buddies/challenges', b),
+  joinChallenge: (id: number) => api.post<BuddyChallenge>(`/buddies/challenges/${id}/join`),
+  leaveChallenge: (id: number) => api.post<void>(`/buddies/challenges/${id}/leave`),
 }
 
 export const fastingApi = {

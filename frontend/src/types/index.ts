@@ -128,7 +128,18 @@ export interface BuddyDay { date: string; trained: boolean; future: boolean }
 export interface BuddyActivity { week: BuddyDay[]; workouts_this_week: number; planned_per_week: number | null; streak: number; on_break: boolean; trained_today: boolean; last_workout: string | null }
 export interface Buddy { id: number; name: string; since: string; sharing: boolean; activity: BuddyActivity | null; nudged_today: boolean }
 export interface BuddyNudge { id: number; from_id: number; from_name: string; at: string }
-export interface BuddyOverview { code: string | null; sharing: boolean; max_buddies: number; buddies: Buddy[]; nudges: BuddyNudge[]; demo: boolean }
+export interface LeaderRow { id: number; name: string; you: boolean; workouts: number; sets: number; rank: number }
+export type ChallengeMetric = 'workouts' | 'sets' | 'minutes'
+export interface ChallengeMember { id: number; name: string; you: boolean; value: number | null; hidden: boolean; rank?: number }
+export interface BuddyChallenge {
+  id: number; title: string; metric: ChallengeMetric; unit: string; start_on: string; end_on: string; status: 'upcoming' | 'active' | 'finished'
+  days_left: number; starts_in: number; creator: string; is_creator: boolean; joined: boolean; members: ChallengeMember[]; leaders: string[]; winners: string[]
+}
+export interface BuddyOverview { code: string | null; sharing: boolean; max_buddies: number; buddies: Buddy[]; nudges: BuddyNudge[]; demo: boolean; leaderboard: LeaderRow[]; challenges: BuddyChallenge[] }
+
+/** Patterns from your own logs. */
+export interface Pattern { key: string; title: string; text: string; tone: 'watch' | 'info' | 'good'; tip: string | null; unit: string; focus: number; compare: { label: string; value: number }[] }
+export interface PatternsResult { weeks: number; start: string; end: string; patterns: Pattern[]; logged_days: number; workouts: number; needs: string[]; note: string }
 
 /** Fill my gap: foods that cover today's remaining protein (label is the serving as people say it). */
 export interface GapItem { key: string; name: string; label: string; servings: number; grams: number; calories: number; protein_g: number; carbs_g: number; fat_g: number }

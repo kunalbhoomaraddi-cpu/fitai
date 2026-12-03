@@ -7,6 +7,7 @@ import { Badge, Button, Card, CardHeader, Celebration, EmptyState, ErrorState, I
 import { useAuth } from '../../context/AuthContext'
 import { ProgressRecap } from '../../components/RecapSections'
 import { Measures } from '../../components/progress/Measures'
+import { Patterns } from '../../components/progress/Patterns'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
 import { progressApi } from '../../services/fitai'
@@ -165,6 +166,8 @@ export default function ProgressTracker() {
               </div>
             </Card>
           </div>
+
+          <Patterns />
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
             <Card>

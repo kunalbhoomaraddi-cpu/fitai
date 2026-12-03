@@ -4,7 +4,7 @@ import { Logo } from '../../components/ui'
 
 /** Date shown on the policy. POLICY_VERSION in backend/app/legal.py changes only for changes everyone must accept again
  *  (26 Nov 2026); additions about opt-in features, like workout buddies, update only this date. */
-export const POLICY_DATE = '27 November 2026'
+export const POLICY_DATE = '3 December 2026'
 /** The person people write to about their data (the DPDP Act calls this the grievance contact). */
 export const PRIVACY_CONTACT = 'kunalbhoomaraddi@gmail.com'
 
@@ -50,12 +50,12 @@ export function Privacy() {
         <ul className={ul}>
           <li><span className="text-fg">Account:</span> your name, email address and a scrambled (hashed) password. We never see or store your actual password.</li>
           <li><span className="text-fg">Profile:</span> age, sex, height, weight, activity level, goal, diet type, food preferences and allergies, training experience and equipment.</li>
-          <li><span className="text-fg">What you log:</span> meals, water, fasts, workouts and sets, body weight and measurements, check-ins, travel or festival breaks you set, and progress photos.</li>
+          <li><span className="text-fg">What you log:</span> meals, water, fasts, workouts and sets, the routines and exercises you create, body weight and measurements, health measures you choose to track (such as resting heart rate, sleep or blood sugar), check-ins, travel or festival breaks you set, and progress photos.</li>
           <li><span className="text-fg">Coach chats:</span> the messages you send the AI coach and its replies.</li>
           <li><span className="text-fg">Workout buddies:</span> who you've paired with, your invite code, whether you share your workouts with them, and nudges you send or receive.</li>
           <li><span className="text-fg">Technical:</span> your time zone (so "today" is your today), and short-lived sign-in codes and attempt counters that stop abuse. Your light or dark appearance choice stays in your browser.</li>
         </ul>
-        <p>Some of this, such as weight, measurements and allergies, is health information. We treat all of it as private.</p>
+        <p>Some of this, such as weight, measurements, the health measures you track and allergies, is health information. We treat all of it as private.</p>
       </Sec>
 
       <Sec title="Why we use it">

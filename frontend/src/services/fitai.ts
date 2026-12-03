@@ -1,5 +1,5 @@
 import { api, fetchBlobUrl } from './api'
-import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, DietPlan, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
+import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
 
 export type Verification = { delivery: 'email' | 'console' | 'failed' | 'none'; error?: string; expires_in_minutes?: number; resend_in_seconds?: number }
 type Token = { access_token: string; user: User; verification?: Verification | null }
@@ -63,15 +63,40 @@ export const workoutApi = {
   setDays: (id: number, training_days: string[]) => api.patch<WorkoutPlan>(`/workouts/plans/${id}/days`, { training_days }),
   remove: (id: number) => api.del<void>(`/workouts/plans/${id}`),
   start: (plan_id: number | null, day_index: number) => api.post<WorkoutSession>('/workouts/sessions/start', { plan_id, day_index }),
+  startRoutine: (routine_id: number) => api.post<WorkoutSession>('/workouts/sessions/start', { routine_id }),
   startTravel: () => api.post<WorkoutSession>('/workouts/sessions/start', { travel: true }),
   alternatives: (sid: number, index: number) => api.get<SwapOption[]>(`/workouts/sessions/${sid}/alternatives?index=${index}`),
   swap: (sid: number, index: number, exercise_id: string) => api.post<WorkoutSession>(`/workouts/sessions/${sid}/swap`, { index, exercise_id }),
   activeSession: () => api.get<WorkoutSession | null>('/workouts/sessions/active'),
   updateSession: (id: number, b: any) => api.patch<WorkoutSession>(`/workouts/sessions/${id}`, b),
   history: () => api.get<WorkoutSession[]>('/workouts/sessions'),
-  lifts: () => api.get<Lift[]>('/workouts/lifts'),
+  lifts: (weeks = 52) => api.get<Lift[]>(`/workouts/lifts?weeks=${weeks}`),
+  muscles: () => api.get<MuscleMapData>('/workouts/muscles'),
+  weekly: (weeks = 26) => api.get<TrainingWeek[]>(`/workouts/weekly?weeks=${weeks}`),
   stats: () => api.get<any>('/workouts/stats'),
   exerciseInfo: (name: string) => api.get<any>(`/workouts/exercise-info?name=${encodeURIComponent(name)}`),
+}
+export type CustomExerciseIn = { name: string; muscle: string; secondary: string[]; kind: ExerciseKind; equipment: string[]; notes?: string | null }
+export type RoutineItemIn = { exercise_id: string; sets: number; reps: string; rest_seconds: number }
+export const routineApi = {
+  catalogue: () => api.get<CatalogueExercise[]>('/workouts/catalogue'),
+  addExercise: (b: CustomExerciseIn) => api.post<CatalogueExercise>('/workouts/custom-exercises', b),
+  editExercise: (id: number, b: CustomExerciseIn) => api.put<CatalogueExercise>(`/workouts/custom-exercises/${id}`, b),
+  removeExercise: (id: number) => api.del<void>(`/workouts/custom-exercises/${id}`),
+  list: () => api.get<Routine[]>('/workouts/routines'),
+  create: (name: string, exercises: RoutineItemIn[]) => api.post<Routine>('/workouts/routines', { name, exercises }),
+  update: (id: number, name: string, exercises: RoutineItemIn[]) => api.put<Routine>(`/workouts/routines/${id}`, { name, exercises }),
+  remove: (id: number) => api.del<void>(`/workouts/routines/${id}`),
+  fromSession: (session_id: number, name?: string) => api.post<Routine>('/workouts/routines/from-session', { session_id, name: name || null }),
+}
+export const measureApi = {
+  list: () => api.get<{ measures: HealthMeasure[]; presets: MeasurePreset[] }>('/progress/measures'),
+  add: (name: string, unit: string, better: string) => api.post<HealthMeasure>('/progress/measures', { name, unit, better }),
+  edit: (id: number, name: string, unit: string, better: string) => api.put<HealthMeasure>(`/progress/measures/${id}`, { name, unit, better }),
+  remove: (id: number) => api.del<void>(`/progress/measures/${id}`),
+  detail: (id: number, range: MeasureRange) => api.get<HealthMeasureDetail>(`/progress/measures/${id}?range=${range}`),
+  log: (id: number, value: number, recorded_on?: string) => api.post<HealthMeasure>(`/progress/measures/${id}/entries`, { value, recorded_on: recorded_on || null }),
+  unlog: (id: number, eid: number) => api.del<void>(`/progress/measures/${id}/entries/${eid}`),
 }
 export const nutritionApi = {
   search: (q: string) => api.get<{ results: FoodResult[]; source: string; warning: string | null }>(`/nutrition/search?q=${encodeURIComponent(q)}`),
@@ -94,7 +119,7 @@ export const nutritionApi = {
   analyzePhoto: (file: Blob) => { const f = new FormData(); f.append('file', file, 'meal.jpg'); return api.upload<MealPhotoResult>('/nutrition/photo', f) },
 }
 export const progressApi = {
-  weights: () => api.get<{ id: number; recorded_on: string; weight_kg: number; note: string | null }[]>('/progress/weights'),
+  weights: (days = 365) => api.get<{ id: number; recorded_on: string; weight_kg: number; note: string | null }[]>(`/progress/weights?days=${days}`),
   addWeight: (b: any) => api.post<any>('/progress/weights', b),
   removeWeight: (id: number) => api.del<void>(`/progress/weights/${id}`),
   recap: (which: 'last' | 'this' = 'last') => api.get<WeeklyRecap>(`/progress/recap?which=${which}`),

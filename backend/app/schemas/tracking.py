@@ -86,3 +86,14 @@ class MeasurementOut(MeasurementIn):
 
 class TargetWeightIn(BaseModel):
     target_weight_kg: float = Field(gt=30, lt=300)
+
+
+class HealthMeasureIn(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    unit: str = Field(default="", max_length=12)
+    better: Literal["up", "down", "none"] = "none"
+
+
+class MeasureEntryIn(BaseModel):
+    value: float = Field(ge=-1_000_000, le=1_000_000)
+    recorded_on: date | None = None

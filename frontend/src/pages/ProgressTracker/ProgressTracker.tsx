@@ -6,6 +6,7 @@ import { MeasureChart, WeightChart } from '../../components/charts/LazyCharts'
 import { Badge, Button, Card, CardHeader, Celebration, EmptyState, ErrorState, Input, Label, Modal, Notice, PageHeader, Ring, Segmented, Skeleton } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { ProgressRecap } from '../../components/RecapSections'
+import { Measures } from '../../components/progress/Measures'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
 import { progressApi } from '../../services/fitai'
@@ -18,10 +19,10 @@ export default function ProgressTracker() {
   const { units, refresh } = useAuth()
   const toast = useToast()
   const analysis = useAsync(() => progressApi.analysis(), [])
-  const weights = useAsync(() => progressApi.weights(), [])
+  const weights = useAsync(() => progressApi.weights(3650), [])
   const measures = useAsync(() => progressApi.measurements(), [])
   const achievements = useAsync(() => progressApi.achievements(), [])
-  const [range, setRange] = useState<30 | 90 | 365>(90)
+  const [range, setRange] = useState<30 | 90 | 182 | 365 | 3650>(90)
   const [w, setW] = useState('')
   const [wDate, setWDate] = useState(todayISO())
   const [saving, setSaving] = useState(false)
@@ -122,7 +123,7 @@ export default function ProgressTracker() {
 
           <Card>
             <CardHeader title="Weight progression" subtitle={`${wa.data_points} weigh-ins in the last 90 days${wa.plateau ? ', possible plateau' : ''}`} icon={<Scale className="h-4 w-4" />}
-              action={<Segmented size="sm" options={[[30, '30D'], [90, '90D'], [365, '1Y']] as const} value={range} onChange={setRange} />} />
+              action={<Segmented size="sm" options={[[30, '1M'], [90, '3M'], [182, '6M'], [365, '1Y'], [3650, 'All']] as const} value={range} onChange={setRange} />} />
             <div className="px-2 pb-4 pt-2">{series.length >= 2 ? <WeightChart data={series} target={wa.target_weight_kg} units={units} height={300} /> : <EmptyState className="m-3" icon={<Scale className="h-5 w-5" />} title="Log at least two weigh-ins" art="progress-hero" text="Your chart and weekly averages will appear here." />}</div>
           </Card>
 
@@ -190,6 +191,8 @@ export default function ProgressTracker() {
               </div>
             </Card>
           </div>
+
+          <Measures />
 
           <Card>
             <CardHeader title="Weight history" subtitle="All weigh-ins" icon={<Scale className="h-4 w-4" />} />

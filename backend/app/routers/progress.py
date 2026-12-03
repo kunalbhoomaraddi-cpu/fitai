@@ -8,7 +8,8 @@ from app.ai.prompts import SAFETY_RULES
 from app.ai.provider import ProviderError, get_provider
 from app.database import get_db
 from app.models import BodyMeasurement, User, UserAchievement, WeightRecord
-from app.schemas.tracking import MeasurementIn, MeasurementOut, TargetWeightIn, WeightIn, WeightOut
+from app.schemas.tracking import HealthMeasureIn, MeasureEntryIn, MeasurementIn, MeasurementOut, TargetWeightIn, WeightIn, WeightOut
+from app.services import measure_service as msvc
 from app.services import progress_service
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
@@ -25,7 +26,7 @@ def _sync_current_weight(db: Session, user: User):
 
 
 @router.get("/weights", response_model=list[WeightOut])
-def list_weights(days: int = 365, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+def list_weights(days: int = Query(365, ge=7, le=3650), user: User = Depends(require_profile), db: Session = Depends(get_db)):
     return progress_service.weight_records(db, user.id, days)
 
 
@@ -158,3 +159,49 @@ def recap(which: str = Query(default="last", pattern="^(last|this)$"), user: Use
     """Weekly recap, Monday to Sunday: last week (default) or this week so far."""
     from app.services.recap_service import weekly_recap
     return weekly_recap(db, user, which)
+
+
+# ---------- your own health measures ----------
+
+def _mcall(fn, *args):
+    try:
+        return fn(*args)
+    except msvc.MeasureError as e:
+        raise HTTPException(e.status, e.message) from None
+
+
+@router.get("/measures")
+def measures(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """The measures you track, each with its latest reading and 30-day change, plus quick picks to add."""
+    return {"measures": [msvc.summary(db, m) for m in msvc.list_measures(db, user.id)], "presets": msvc.PRESETS}
+
+
+@router.post("/measures", status_code=201)
+def measure_add(body: HealthMeasureIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return msvc.summary(db, _mcall(msvc.add, db, user.id, body.name, body.unit, body.better))
+
+
+@router.get("/measures/{mid}")
+def measure_detail(mid: int, range: str = Query("3m", pattern="^(1m|3m|6m|1y|all)$"), user: User = Depends(require_profile), db: Session = Depends(get_db)):  # noqa: A002
+    return _mcall(msvc.detail, db, user.id, mid, range)
+
+
+@router.put("/measures/{mid}")
+def measure_edit(mid: int, body: HealthMeasureIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return msvc.summary(db, _mcall(msvc.edit, db, user.id, mid, body.name, body.unit, body.better))
+
+
+@router.delete("/measures/{mid}", status_code=204)
+def measure_delete(mid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _mcall(msvc.remove, db, user.id, mid)
+
+
+@router.post("/measures/{mid}/entries", status_code=201)
+def measure_log(mid: int, body: MeasureEntryIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _mcall(msvc.log, db, user.id, mid, body.value, body.recorded_on)
+    return msvc.summary(db, msvc.own(db, user.id, mid))
+
+
+@router.delete("/measures/{mid}/entries/{eid}", status_code=204)
+def measure_unlog(mid: int, eid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _mcall(msvc.delete_entry, db, user.id, mid, eid)

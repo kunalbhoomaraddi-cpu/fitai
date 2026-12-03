@@ -2,6 +2,17 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 3 Dec 2026: muscle map, routines and long-term progress (Group 2)
+
+Three features that other fitness apps keep for paying members, free in FitAI.
+
+- **Muscle map** (Workouts, Progress tab): a front and back figure coloured by sets per muscle over the last 7 days, against a weekly target for your experience (10–20 sets for intermediates), with a list you can read at a glance on a phone. A Recovery view shows which muscles are still recovering and when they'll be ready (about 3 days for big muscles and 2 for small ones after a proper session). Each logged set counts once for the main muscle and half for helpers.
+- **Routines and your own exercises** (Workouts, Routines tab): build workouts from the 65-exercise library and your own exercises (logged by weight and reps, reps only, or time), with sets, reps and rest for each. Start one any day; its sets feed your lift charts, records and muscle map like any other workout. Any finished workout can be saved as a routine from its summary or from history. Deleting your own exercise never removes it from past workouts.
+- **Long-term charts**: weight from 1 month to all time, lifts from 3 months to all time, and a new *Training over time* chart (workouts, sets or weight moved per week, up to 2 years). Long ranges show the year on the axis.
+- **Health measures** (Progress): track resting heart rate, sleep, steps, body fat, blood sugar, blood pressure, energy or anything you name. Each has its own chart with 1M–All ranges, lowest/average/highest, and a 30-day change that says whether it's moving the right way. Obvious typos (a heart rate of 650) are refused.
+- The demo account includes a sample routine, a custom exercise and two tracked measures. Data export and account deletion cover all of it, and the privacy policy lists health measures.
+- Tests: 250 backend (17 new) and 60 frontend (7 new); a new phone browser test covers each feature end to end.
+
 ## 3 Dec 2026: full check, phone polish
 
 A from-scratch test of the whole app, live and locally, at phone widths of 320, 360 and 390 px and on desktop.

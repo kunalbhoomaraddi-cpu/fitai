@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { TrendingUp, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { LiftChart } from '../charts/LazyCharts'
-import { Card, CardHeader, EmptyState, Select, Skeleton } from '../ui'
+import { Card, CardHeader, EmptyState, Segmented, Select, Skeleton } from '../ui'
 import { workoutApi } from '../../services/fitai'
 import type { Lift } from '../../types'
 import { useAuth } from '../../context/AuthContext'
@@ -15,7 +15,9 @@ export function LiftProgress() {
   const [lifts, setLifts] = useState<Lift[] | null>(null)
   const [error, setError] = useState(false)
   const [id, setId] = useState<string>('')
-  useEffect(() => { workoutApi.lifts().then(l => { setLifts(l); setId(l[0]?.exercise_id ?? '') }).catch(() => setError(true)) }, [])
+  const [weeks, setWeeks] = useState<13 | 26 | 52 | 520>(52)
+  // Changing the range keeps the chosen lift if it has sessions in the new range.
+  useEffect(() => { workoutApi.lifts(weeks).then(l => { setLifts(l); setId(cur => (l.some(x => x.exercise_id === cur) ? cur : l[0]?.exercise_id ?? '')) }).catch(() => setError(true)) }, [weeks])
   const lift = useMemo(() => lifts?.find(l => l.exercise_id === id), [lifts, id])
   // Stored in kg; weighted lifts are shown in the user's units. Reps and seconds never change.
   const unit = lift?.kind === 'weighted' ? weightUnit(units) : lift?.unit ?? ''
@@ -26,7 +28,7 @@ export function LiftProgress() {
 
   if (error) return null
   if (!lifts) return <Skeleton className="h-80" />
-  if (lifts.length === 0) {
+  if (lifts.length === 0 && weeks === 52) {
     return <EmptyState icon={<TrendingUp className="h-5 w-5" />} title="Your lifts will show up here"
       text="During a workout, type the weight and reps for each set and tick it. After a couple of sessions you'll see each lift's progress and your personal records." />
   }
@@ -37,7 +39,9 @@ export function LiftProgress() {
         action={<Select aria-label="Choose a lift" value={id} onChange={e => setId(e.target.value)} className="!h-9 max-w-[220px] !text-[13px]">
           {lifts.map(l => <option key={l.exercise_id} value={l.exercise_id}>{l.name} ({l.sessions})</option>)}
         </Select>} />
-      <div className="flex gap-2 overflow-x-auto px-5 pt-4 pb-1" role="tablist" aria-label="Most trained lifts">
+      <div className="px-5 pt-4"><Segmented size="sm" options={[[13, '3M'], [26, '6M'], [52, '1Y'], [520, 'All']] as const} value={weeks} onChange={setWeeks} /></div>
+      {lifts.length === 0 && <p className="px-5 py-8 text-sm text-fg-muted">No lifts logged in this period.</p>}
+      <div className="flex gap-2 overflow-x-auto px-5 pt-3 pb-1" role="tablist" aria-label="Most trained lifts">
         {top.map(l => (
           <button key={l.exercise_id} role="tab" aria-selected={l.exercise_id === id} onClick={() => setId(l.exercise_id)}
             className={clsx('shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors', l.exercise_id === id ? 'border-lime bg-lime/10 text-lime' : 'border-line text-fg-muted hover:text-fg')}>{l.name}</button>

@@ -67,17 +67,25 @@ Authentication: `Authorization: Bearer <access_token>` from `/auth/register`, `/
 | POST / DELETE | `/workouts/plans/{id}/save`, `/workouts/plans/{id}` | Save or delete |
 | POST | `/nutrition/photo` | Multipart `file` (JPG/PNG/WebP, ≤15 MB). Returns `{items[{name, grams, portion, calories, protein_g, carbs_g, fat_g, per_100g, basis: database\|ai_estimate, source_id, confidence}], totals, note}`. Nothing is saved; add items with `POST /nutrition/entries` (`source: "meal_photo"`). Needs Gemini; 30 photos per user per day (10 in the demo) |
 | PATCH | `/workouts/plans/{id}/days` | `{training_days}`: move the plan's workouts to these weekdays (same count as the plan) |
-| POST | `/workouts/sessions/start` | `{plan_id?, day_index, travel?}`. Starts a session (`travel: true` gives a no-equipment Hotel-room workout); any other in-progress session is abandoned. Each exercise gets `target: {action, kg, reps, last_kg, last_reps}` from the last time it was logged (auto-progression, kg) |
+| POST | `/workouts/sessions/start` | `{plan_id?, day_index, travel?, routine_id?}`. Starts a session (`routine_id` starts one of your routines) (`travel: true` gives a no-equipment Hotel-room workout); any other in-progress session is abandoned. Each exercise gets `target: {action, kg, reps, last_kg, last_reps}` from the last time it was logged (auto-progression, kg) |
 | GET | `/workouts/sessions/active` | Current session |
 | GET | `/workouts/sessions/{id}/alternatives?index=` | Up to 6 replacements for one exercise in a running workout: same muscle first, user's equipment only, none already in the session |
 | POST | `/workouts/sessions/{id}/swap` | `{index, exercise_id}` → session with the exercise replaced (same sets, new target, `swapped_from`). 409 if sets are logged or the workout finished |
 | PATCH | `/workouts/sessions/{id}` | `{exercises?, status?}` (at most 40 exercises). Each exercise may carry `set_log: [{kg, reps, done}]`; past logs power the *Last time* column. `completed` computes duration and returns `new_achievements` (only those this workout earned) |
-| GET | `/workouts/lifts` | Per-lift progress from logged sets, most-trained first: `{exercise_id, name, kind: weighted\|bodyweight\|timed, unit, metric, sessions, latest, best, change_8w, prs, points[{date, value, label, kg, reps, volume, pr}]}` (kg and reps let the app show the set in kg or lb). Weighted value = estimated 1-rep max (Epley, capped at 12 reps) |
+| GET | `/workouts/lifts?weeks=4..520` | Per-lift progress (default 52 weeks) from logged sets, most-trained first: `{exercise_id, name, kind: weighted\|bodyweight\|timed, unit, metric, sessions, latest, best, change_8w, prs, points[{date, value, label, kg, reps, volume, pr}]}` (kg and reps let the app show the set in kg or lb). Weighted value = estimated 1-rep max (Epley, capped at 12 reps) |
 | GET | `/workouts/sessions` | Completed history |
 | GET | `/workouts/stats` | Totals, streak, `streak_freezes`, `frozen_days`, `best_streak`, `streak_paused`, last 7 days, 8-week counts |
 | GET | `/progress/recap?which=last\|this` | Weekly recap (Mon–Sun): workouts, prs, nutrition, weight, water, streak, highlight, empty |
 | GET | `/workouts/library?muscle=&equipment=` | Built-in exercise library |
 | GET | `/workouts/exercise-info?name=` | wger enrichment (image, IDs) with library fallback |
+| GET | `/workouts/muscles` | Muscle map: per muscle `{muscle, sets, target_low, target_high, status: none\|low\|good\|high, last_trained, hours_since, recovery: fresh\|recovering\|ready, ready_at}` for the last 7 days, plus `total_sets` and `summary`. A finished set counts 1 for the main muscle and 0.5 for helpers; targets by experience (beginner 6–15, intermediate 10–20, advanced 12–22); recovery 72 h for big muscles and 48 h for small ones after 3+ sets, half that after a light touch |
+| GET | `/workouts/weekly?weeks=4..260` | Week by week (Monday start): `{week_start, workouts, sets, volume_kg, muscles{}}` |
+| GET | `/workouts/catalogue` | Every exercise a routine can use: your own first (`custom: true`, id `c<n>`), then the library, each with `kind: weighted\|bodyweight\|timed` |
+| GET / POST | `/workouts/custom-exercises` | Your exercises; add `{name, muscle, secondary[≤3], kind, equipment[], notes?}`. Names are unique (also against the library); up to 100 |
+| PUT / DELETE | `/workouts/custom-exercises/{id}` | Edit or delete. Past workouts and routines keep their copy |
+| GET / POST | `/workouts/routines` | Your routines (most recently used first): `{id, name, exercises[{exercise_id, name, muscle, sets, reps, rest_seconds, custom, timed, missing}], muscles, sets, minutes, last_used_at}`; create `{name, exercises[{exercise_id, sets 1–10, reps, rest_seconds 0–600}]}` (1–20 exercises, up to 50 routines) |
+| POST | `/workouts/routines/from-session` | `{session_id, name?}`: save a finished workout as a routine (the exercises and number of sets actually done) |
+| PUT / DELETE | `/workouts/routines/{id}` | Replace or delete |
 
 ## Nutrition
 | Method | Path | Description |
@@ -110,6 +118,12 @@ Authentication: `Authorization: Bearer <access_token>` from `/auth/register`, `/
 | GET | `/progress/achievements` | Evaluates and returns all badges |
 | POST | `/progress/achievements/seen` | Marks notifications seen |
 | GET | `/progress/challenges` | Weekly challenges |
+| GET | `/progress/weights?days=7..3650` | Weigh-ins for the period (default 365 days) |
+| GET / POST | `/progress/measures` | Health measures you track, each with `latest`, `change_30d`, `trend`, `good` (is the change good news) and `spark`, plus `presets`; add `{name, unit, better: up\|down\|none}` (up to 20) |
+| GET | `/progress/measures/{id}?range=1m\|3m\|6m\|1y\|all` | One measure with `points[{id, date, value}]` and `stats{min, max, average}` |
+| PUT / DELETE | `/progress/measures/{id}` | Rename or remove (with its readings) |
+| POST | `/progress/measures/{id}/entries` | `{value, recorded_on?}`. Preset measures refuse impossible numbers (a heart rate of 650); no future dates |
+| DELETE | `/progress/measures/{id}/entries/{entry_id}` | Delete a reading |
 
 ## Settings
 | Method | Path | Description |

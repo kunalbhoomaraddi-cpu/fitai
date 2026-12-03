@@ -13,7 +13,21 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import BodyMeasurement, DietPlan, FitnessProfile, FoodEntry, User, WaterLog, WeightRecord, WorkoutPlan, WorkoutSession
+from app.models import (
+    BodyMeasurement,
+    CustomExercise,
+    DietPlan,
+    FitnessProfile,
+    FoodEntry,
+    HealthMeasure,
+    MeasureEntry,
+    Routine,
+    User,
+    WaterLog,
+    WeightRecord,
+    WorkoutPlan,
+    WorkoutSession,
+)
 from app.models._mixins import utcnow
 from app.services import fitness_service, nutrition_service, progress_service, workout_service
 from app.services.auth_service import hash_password
@@ -126,6 +140,7 @@ def create_demo(db: Session) -> User:
     prof.current_weight_kg = latest.weight_kg
     for back, ml in ((0, 1250), (1, 2750), (2, 2250)):  # a few days of water, today partly done
         db.add(WaterLog(user_id=user.id, logged_on=today - timedelta(days=back), ml=ml))
+    _demo_extras(db, user.id, today, days_back, rng)
     db.commit()
     db.refresh(user)
     progress_service.evaluate_achievements(db, user)
@@ -142,3 +157,27 @@ def _demo_sets(ex: dict, week_day: int, rng) -> list[dict]:
     m = re.search(r"\d+", str(ex.get("reps", "10")))  # "8–12" (en dash) -> 8
     lo = int(m.group()) if m else 10
     return [{"kg": kg, "reps": lo + rng.randint(0, 2), "done": True} for _ in range(int(ex.get("sets", 3)))]
+
+
+def _demo_extras(db: Session, user_id: int, today, days_back: int, rng) -> None:
+    """One custom exercise, one routine and two tracked measures, so those screens aren't empty in the demo."""
+    c = CustomExercise(user_id=user_id, name="Landmine Press", muscle="shoulders", secondary=["chest", "triceps"],
+                       kind="weighted", equipment=["barbell"], notes="Wedge one end of a barbell in a corner. Press the other end up and forward with one hand.")
+    db.add(c)
+    db.flush()
+    db.add(Routine(user_id=user_id, name="Push day (short)", last_used_at=None, exercises=[
+        {"exercise_id": "bench_press", "name": "Barbell Bench Press", "muscle": "chest", "secondary": ["triceps", "shoulders"], "custom": False, "timed": False, "sets": 4, "reps": "6–8", "rest_seconds": 120},
+        {"exercise_id": f"c{c.id}", "name": c.name, "muscle": "shoulders", "secondary": ["chest", "triceps"], "custom": True, "timed": False, "sets": 3, "reps": "8–10", "rest_seconds": 90},
+        {"exercise_id": "lateral_raise", "name": "Lateral Raise", "muscle": "shoulders", "secondary": [], "custom": False, "timed": False, "sets": 3, "reps": "12–15", "rest_seconds": 60},
+        {"exercise_id": "tricep_pushdown", "name": "Triceps Pushdown", "muscle": "triceps", "secondary": [], "custom": False, "timed": False, "sets": 3, "reps": "10–12", "rest_seconds": 60},
+    ]))
+    hr = HealthMeasure(user_id=user_id, name="Resting heart rate", unit="bpm", better="down")
+    sleep = HealthMeasure(user_id=user_id, name="Sleep", unit="h", better="up")
+    db.add_all([hr, sleep])
+    db.flush()
+    for i in range(days_back, -1, -1):
+        d = today - timedelta(days=i)
+        if i % 3 == 0:  # resting heart rate drifts down as fitness improves
+            db.add(MeasureEntry(measure_id=hr.id, user_id=user_id, recorded_on=d, value=round(68 - (days_back - i) * 0.09 + rng.uniform(-1.5, 1.5))))
+        if rng.random() < 0.7:
+            db.add(MeasureEntry(measure_id=sleep.id, user_id=user_id, recorded_on=d, value=round(rng.uniform(6.0, 8.0) * 4) / 4))

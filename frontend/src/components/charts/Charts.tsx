@@ -29,6 +29,14 @@ function Tip({ active, payload, label, unit, fmt }: any) {
   )
 }
 
+/** Axis dates: "Dec 3" for spans under ~10 months, "Dec '25" for longer ones so the year is visible. */
+export function dateTick(dates: string[]) {
+  if (dates.length < 2) return shortDate
+  const span = (Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / 864e5
+  if (span < 300) return shortDate
+  return (d: string) => { const t = new Date(d + 'T12:00'); return `${t.toLocaleDateString(undefined, { month: 'short' })} '${String(t.getFullYear()).slice(2)}` }
+}
+
 /** Evenly spaced, round tick values covering [lo, hi] (avoids uneven labels like 86, 81, 78, 75). */
 function niceTicks(lo: number, hi: number, count = 4) {
   const span = Math.max(hi - lo, 1e-6)
@@ -55,7 +63,7 @@ export function WeightChart({ data, target, units, height = 240 }: { data: { dat
       <AreaChart data={rows} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
         <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.lime} stopOpacity={0.35} /><stop offset="1" stopColor={C.lime} stopOpacity={0} /></linearGradient></defs>
         {GRID}
-        <XAxis dataKey="date" {...AXIS} tickFormatter={shortDate} minTickGap={28} />
+        <XAxis dataKey="date" {...AXIS} tickFormatter={dateTick(rows.map(r => r.date))} minTickGap={28} />
         <YAxis {...AXIS} domain={niceTicks(lo, hi).domain} ticks={niceTicks(lo, hi).ticks} width={44} />
         <Tooltip content={<Tip unit={u} fmt={shortDate} />} cursor={{ stroke: C.lime, strokeOpacity: 0.3 }} />
         {target && <ReferenceLine y={conv(target)} stroke={C.moss} strokeDasharray="5 5" label={{ value: 'Target', fill: C.moss, fontSize: 11, position: 'insideTopRight' }} />}
@@ -193,11 +201,58 @@ export function LiftChart({ data, unit, weighted, height = 240 }: { data: { date
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 12, right: 12, left: -14, bottom: 0 }}>
         {GRID}
-        <XAxis dataKey="date" {...AXIS} tickFormatter={shortDate} minTickGap={28} />
+        <XAxis dataKey="date" {...AXIS} tickFormatter={dateTick(data.map(d => d.date))} minTickGap={28} />
         <YAxis {...AXIS} domain={domain} ticks={ticks} width={44} />
         <Tooltip content={tip} cursor={{ stroke: C.lime, strokeOpacity: 0.3 }} />
         <Line type="monotone" dataKey="value" stroke={C.lime} strokeWidth={2.2} dot={dot} activeDot={{ r: 6, fill: C.lime, stroke: C.ink, strokeWidth: 2 }} animationDuration={700} />
       </LineChart>
+    </ResponsiveContainer>
+  )
+}
+
+/** One value over time (a health measure). A dashed line marks the average. */
+export function TrendChart({ data, unit, average, height = 220 }: { data: { date: string; value: number }[]; unit: string; average?: number; height?: number }) {
+  const C = useColors()
+  const AXIS = axis(C)
+  const GRID = grid(C)
+  const vals = data.map(d => d.value)
+  const pad = Math.max((Math.max(...vals) - Math.min(...vals)) * 0.15, Math.abs(Math.max(...vals)) * 0.02, 0.5)
+  const { ticks, domain } = niceTicks(Math.min(...vals) - pad, Math.max(...vals) + pad)
+  const u = unit ? ` ${unit}` : ''
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={data} margin={{ top: 12, right: 12, left: -14, bottom: 0 }}>
+        {GRID}
+        <XAxis dataKey="date" {...AXIS} tickFormatter={dateTick(data.map(d => d.date))} minTickGap={28} />
+        <YAxis {...AXIS} domain={domain} ticks={ticks} width={48} tickFormatter={(v: number) => v.toLocaleString()} />
+        <Tooltip content={<Tip unit={u} fmt={shortDate} />} cursor={{ stroke: C.lime, strokeOpacity: 0.3 }} />
+        {average != null && <ReferenceLine y={average} stroke={C.moss} strokeDasharray="5 5" label={{ value: 'Average', fill: C.moss, fontSize: 11, position: 'insideTopRight' }} />}
+        <Line type="monotone" dataKey="value" name="Reading" stroke={C.lime} strokeWidth={2.2} dot={data.length <= 60 ? { r: 2.5, fill: C.lime, strokeWidth: 0 } : false} activeDot={{ r: 5, fill: C.lime, stroke: C.ink, strokeWidth: 2 }} animationDuration={700} />
+      </LineChart>
+    </ResponsiveContainer>
+  )
+}
+
+/** A bar per week (workouts, sets or weight moved), for the long-range training view. */
+export function WeeklyBarChart({ data, dataKey, name, unit = '', height = 220 }: { data: { week_start: string }[]; dataKey: string; name: string; unit?: string; height?: number }) {
+  const C = useColors()
+  const AXIS = axis(C)
+  const GRID = grid(C)
+  const max = Math.max(1, ...data.map(d => Number((d as Record<string, unknown>)[dataKey]) || 0))
+  const { ticks, domain } = niceTicks(0, max, 4)
+  const compact = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v))
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+        <defs><linearGradient id="wkOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.limeLight} /><stop offset="1" stopColor={C.limeDeep} stopOpacity={0.75} /></linearGradient></defs>
+        {GRID}
+        <XAxis dataKey="week_start" {...AXIS} tickFormatter={dateTick(data.map(d => d.week_start))} minTickGap={24} />
+        <YAxis {...AXIS} width={44} domain={domain} ticks={ticks} tickFormatter={compact} />
+        <Tooltip content={<Tip unit={unit ? ` ${unit}` : ''} fmt={(l: string) => `Week of ${shortDate(l)}`} />} cursor={{ fill: C.tint, fillOpacity: 0.03 }} />
+        <Bar dataKey={dataKey} name={name} radius={[5, 5, 2, 2]} maxBarSize={26} animationDuration={700}>
+          {data.map((d, i) => <Cell key={i} fill={Number((d as Record<string, unknown>)[dataKey]) > 0 ? 'url(#wkOn)' : C.line} />)}
+        </Bar>
+      </BarChart>
     </ResponsiveContainer>
   )
 }

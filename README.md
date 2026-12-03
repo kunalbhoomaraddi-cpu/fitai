@@ -12,7 +12,7 @@ FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and m
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-233%20passing-C6F36B)
+![Tests](https://img.shields.io/badge/tests-250%20passing-C6F36B)
 
 ![FitAI dashboard](docs/screenshots/dashboard.webp)
 
@@ -38,7 +38,7 @@ FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and m
 - **Built for Indian users.** A coach that can reply in Hindi or Kannada, festival and travel breaks that switch to maintenance calories and pause the streak, and about 200 home-style dishes (jolada rotti, girmit, dosa, dal, biryani…) searchable by regional names and common misspellings, logged by household portion: 1 roti, 1 katori, 1 dosa. Dates follow the user's own time zone.
 - **Your data is yours.** A privacy policy written for India's DPDP Act, consent at sign-up, one-click *Export my data* (JSON, CSV and photos) and full account deletion.
 - **Security taken seriously.** Email verification and a one-time code on every login, codes hashed with HMAC and limited to 5 attempts, password changes sign out every other device, per-IP rate limits, API keys hidden from every logged error, and progress photos stripped of GPS and camera data and visible only to their owner.
-- **Production-minded.** 233 tests run on SQLite and PostgreSQL in GitHub Actions, linted with Ruff and ESLint. Production mode refuses to start with unsafe settings. Each demo visitor gets a private sandbox that deletes itself.
+- **Production-minded.** 250 tests run on SQLite and PostgreSQL in GitHub Actions, linted with Ruff and ESLint. Production mode refuses to start with unsafe settings. Each demo visitor gets a private sandbox that deletes itself.
 
 ## Screenshots
 
@@ -70,6 +70,9 @@ FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and m
 | **Nutrition tracker** | **Snap a meal** (photo → foods, portions and calories to review), **Say it** (speak or type a meal in English, Hindi or Kannada), Open Food Facts search with an offline reference database, the Indian food library, custom foods, 14-day history |
 | **Progress** | Weekly recap (shareable image), weight and body measurements, weekly averages, a 4-week regression trend, plateau detection, milestones |
 | **Free extras** | Warm-up and plate calculator in every loaded lift, *Fill your protein gap* suggestions from everyday foods, an intermittent fasting timer, a grocery list from your meal plan (raw amounts, share to WhatsApp), and an extra ghee/oil question after photo or spoken logging |
+| **Muscle map** | Front and back body map of sets per muscle this week against a weekly target, and how recovered each muscle is, from the sets you logged |
+| **Routines** | Build your own workouts from the library and your own exercises (weight, reps or time), start them any day, or save any finished workout as a routine |
+| **Long-term progress** | Weight, lift and training-volume charts over 3 months to all time, plus health measures you choose to track (resting heart rate, sleep, steps, blood sugar or your own) |
 | **Workout buddies** | Pair with friends by invite code to see each other's workout days and streak (never food or weight) and send a daily nudge; sharing can be switched off |
 | **Progress photos** | Private front, side and back photos with a timeline and a before/after comparison slider |
 | **Weekly check-in** | 0–100 consistency score from workouts, logging days, protein days and weight change, with next week's targets |
@@ -126,7 +129,7 @@ Full instructions: [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) · every setting: 
 ./scripts/test-all.sh
 ```
 
-This runs the same checks as CI: Ruff and 233 pytest tests for the backend, and ESLint, 53 Vitest tests, strict TypeScript and a production build for the frontend. See [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for what each test file covers.
+This runs the same checks as CI: Ruff and 250 pytest tests for the backend, and ESLint, 60 Vitest tests, strict TypeScript and a production build for the frontend. See [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for what each test file covers.
 
 ## Project structure
 
@@ -142,7 +145,7 @@ fitai/
 │   │   ├── schemas/     Pydantic request and response models
 │   │   ├── data/        foods, Indian dishes, meal templates, exercise library, quotes
 │   │   └── utils/       time zones, rate limiting, HTTP helpers
-│   ├── tests/           233 pytest tests
+│   ├── tests/           250 pytest tests
 │   └── requirements.txt · requirements-dev.txt · ruff.toml
 ├── frontend/
 │   ├── src/             pages, components, layouts, hooks, services, context

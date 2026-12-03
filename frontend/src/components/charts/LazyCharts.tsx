@@ -26,4 +26,6 @@ export const ProteinChart = deferred(m => m.ProteinChart, p => ({ height: p.heig
 export const ActivityChart = deferred(m => m.ActivityChart, p => ({ height: p.height ?? 200 }))
 export const MeasureChart = deferred(m => m.MeasureChart, p => ({ height: p.height ?? 220 }))
 export const LiftChart = deferred(m => m.LiftChart, p => ({ height: p.height ?? 240 }))
+export const TrendChart = deferred(m => m.TrendChart, p => ({ height: p.height ?? 220 }))
+export const WeeklyBarChart = deferred(m => m.WeeklyBarChart, p => ({ height: p.height ?? 220 }))
 export const MacroDonut = deferred(m => m.MacroDonut, p => ({ height: p.size ?? 150, width: p.size ?? 150 }))

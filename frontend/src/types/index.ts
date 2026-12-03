@@ -145,3 +145,29 @@ export interface FastingOverview {
 /** Grocery list for a meal plan: raw shop amounts, grouped by aisle. */
 export interface GroceryItem { name: string; amount: number | null; unit: string | null; text: string; meals: string[] }
 export interface GroceryResult { plan_id: number; title: string; days: number; groups: { category: string; items: GroceryItem[] }[]; also: string[]; note: string }
+
+/** Sets per muscle in the last 7 days and recovery (from /workouts/muscles). */
+export type MuscleStatus = 'none' | 'low' | 'good' | 'high'
+export interface MuscleInfo {
+  muscle: string; sets: number; target_low: number; target_high: number; status: MuscleStatus
+  last_trained: string | null; hours_since: number | null; recovery: 'fresh' | 'recovering' | 'ready'; ready_at: string | null
+}
+export interface MuscleMapData { start: string; end: string; experience: string; muscles: MuscleInfo[]; total_sets: number; summary: string }
+export interface TrainingWeek { week_start: string; workouts: number; sets: number; volume_kg: number; muscles: Record<string, number> }
+
+/** Your own exercises and routines. */
+export type ExerciseKind = 'weighted' | 'bodyweight' | 'timed'
+export interface CatalogueExercise { exercise_id: string; name: string; muscle: string; secondary: string[]; kind: ExerciseKind; equipment: string[]; custom: boolean; id?: number; notes?: string | null }
+export interface RoutineItem { exercise_id: string; name: string; muscle: string; secondary: string[]; custom: boolean; timed: boolean; sets: number; reps: string; rest_seconds: number; missing?: boolean }
+export interface Routine { id: number; name: string; exercises: RoutineItem[]; muscles: string[]; sets: number; minutes: number; last_used_at: string | null; created_at: string | null }
+
+/** Health measures you track yourself. */
+export type MeasureRange = '1m' | '3m' | '6m' | '1y' | 'all'
+export interface MeasurePreset { key: string; name: string; unit: string; better: 'up' | 'down' | 'none'; min: number; max: number }
+export interface HealthMeasure {
+  id: number; name: string; unit: string; better: 'up' | 'down' | 'none'; count: number
+  latest: { value: number; on: string } | null; change_30d: number | null; trend: 'up' | 'down' | 'flat'; good: boolean | null; spark: number[]
+}
+export interface HealthMeasureDetail extends HealthMeasure {
+  range: MeasureRange; points: { id: number; date: string; value: number }[]; stats: { min: number; max: number; average: number } | null
+}

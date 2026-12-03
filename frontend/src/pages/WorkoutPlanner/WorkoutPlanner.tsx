@@ -1,8 +1,7 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, Bookmark, Calculator, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
+import { ArrowLeftRight, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ActivityChart } from '../../components/charts/LazyCharts'
 import { Badge, Bar, Button, Card, CardHeader, Celebration, Chip, EmptyState, ErrorState, Label, Modal, Notice, PageHeader, Photo, Ring, Segmented, Select, Skeleton } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -10,11 +9,14 @@ import { useAsync } from '../../hooks/useAsync'
 import { ExerciseDemoModal, demoFor, demoImg } from '../../components/workout/ExerciseDemo'
 import { CalendarRow } from '../../components/workout/CalendarReminders'
 import { LiftProgress } from '../../components/workout/LiftProgress'
+import { MuscleMap } from '../../components/workout/MuscleMap'
+import { RoutinesTab } from '../../components/workout/Routines'
+import { TrainingHistory } from '../../components/workout/TrainingHistory'
 import { NumCell } from '../../components/workout/NumCell'
 import { SwapExercise } from '../../components/workout/SwapExercise'
 import { firstReps, targetText } from '../../utils/workout'
-import { workoutApi } from '../../services/fitai'
-import type { Exercise, SetEntry, Units, WorkoutPlan, WorkoutSession } from '../../types'
+import { routineApi, workoutApi } from '../../services/fitai'
+import type { Exercise, Routine, SetEntry, Units, WorkoutPlan, WorkoutSession } from '../../types'
 import { PlateCalculator } from '../../components/workout/PlateCalculator'
 import { gearOf } from '../../utils/plates'
 import { cap, EQUIPMENT, fmtLiftSet, GOAL_LABEL, liftShow, liftToKg, MUSCLES, planTitle, shortDate, weightUnit } from '../../utils/format'
@@ -251,7 +253,7 @@ export default function WorkoutPlanner() {
   const toast = useToast()
   const loc = useLocation() as { state?: { start?: { plan_id: number; day_index: number } } }
   const navigate = useNavigate()
-  const [tab, setTab] = useState<'plan' | 'generate' | 'history'>('plan')
+  const [tab, setTab] = useState<'plan' | 'routines' | 'generate' | 'history'>('plan')
   const active = useAsync(() => workoutApi.active(), [])
   const sessionQ = useAsync(() => workoutApi.activeSession(), [])
   const [plan, setPlan] = useState<WorkoutPlan | null>(null)
@@ -280,6 +282,13 @@ export default function WorkoutPlanner() {
     if (tab !== 'history') return
     Promise.all([workoutApi.history(), workoutApi.stats(), workoutApi.plans()]).then(([sessions, stats, plans]) => setHistory({ sessions, stats, plans })).catch(e => toast('error', 'Could not load history', e.message))
   }, [tab, toast])
+  const [savingRoutine, setSavingRoutine] = useState<number | null>(null)
+  /** Save a finished workout as one of your routines. */
+  const saveAsRoutine = async (s: WorkoutSession) => {
+    setSavingRoutine(s.id)
+    try { const r = await routineApi.fromSession(s.id, s.name); toast('success', 'Saved as a routine', `"${r.name}" is in Routines.`) }
+    catch (e) { toast('error', 'Could not save', (e as Error).message) } finally { setSavingRoutine(null) }
+  }
 
   const generate = async () => {
     setBusy('gen')
@@ -287,6 +296,10 @@ export default function WorkoutPlanner() {
       const p = await workoutApi.generate({ split: form.split, goal: form.goal, experience: form.experience, training_days: form.trainingDays, duration_minutes: form.duration, equipment: form.equipment, target_muscles: form.muscles, recovery: form.recovery, use_ai: form.useAi })
       setPlan(p); setTab('plan'); toast('success', 'Workout plan ready', p.notice || undefined)
     } catch (e) { toast('error', 'Generation failed', (e as Error).message) } finally { setBusy(null) }
+  }
+  const startRoutine = async (r: Routine) => {
+    setBusy('start')
+    try { setSession(await workoutApi.startRoutine(r.id)); setTab('plan'); window.scrollTo({ top: 0, behavior: 'smooth' }) } catch (e) { toast('error', 'Could not start', (e as Error).message) } finally { setBusy(null) }
   }
   const start = async (planId: number | null, day: number) => {
     setBusy('start')
@@ -344,11 +357,11 @@ export default function WorkoutPlanner() {
     <div>
       <Celebration fire={confetti} />
       <PageHeader title="Workouts" subtitle={`Planned for ${GOAL_LABEL[profile?.goal ?? 'general_fitness'].toLowerCase()}, your experience and the equipment you have.`} />
-      <div role="tablist" aria-label="Workout views" className="mb-6 flex gap-6 border-b border-line">
-        {(['plan', 'generate', 'history'] as const).map(t => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx('-mb-px flex items-center gap-2 border-b-2 pb-3 pt-1 text-[15px] font-medium transition-colors', tab === t ? 'border-lime text-fg' : 'border-transparent text-fg-muted hover:text-fg')}>
-            {t === 'plan' ? <CalendarDays className="h-4 w-4" /> : t === 'generate' ? <Sparkles className="h-4 w-4" /> : <History className="h-4 w-4" />}
-            {t === 'plan' ? 'My plan' : t === 'generate' ? 'New plan' : 'Lifts & history'}
+      <div role="tablist" aria-label="Workout views" className="-mx-1 mb-6 flex gap-4 overflow-x-auto border-b border-line px-1 sm:gap-6">
+        {(['plan', 'routines', 'generate', 'history'] as const).map(t => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx('-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 pb-3 pt-1 text-[14px] font-medium transition-colors sm:text-[15px]', tab === t ? 'border-lime text-fg' : 'border-transparent text-fg-muted hover:text-fg')}>
+            <span className="hidden sm:block" aria-hidden>{t === 'plan' ? <CalendarDays className="h-4 w-4" /> : t === 'routines' ? <ListChecks className="h-4 w-4" /> : t === 'generate' ? <Sparkles className="h-4 w-4" /> : <History className="h-4 w-4" />}</span>
+            {t === 'plan' ? 'My plan' : t === 'routines' ? 'Routines' : t === 'generate' ? 'New plan' : 'Progress'}
           </button>
         ))}
       </div>
@@ -415,6 +428,8 @@ export default function WorkoutPlanner() {
               </div>
             ))}
 
+      {tab === 'routines' && !session && <RoutinesTab onStart={startRoutine} busy={busy === 'start'} />}
+
       {tab === 'generate' && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
           <div>
@@ -454,9 +469,9 @@ export default function WorkoutPlanner() {
       {tab === 'history' && (
         !history ? <div className="space-y-4"><Skeleton className="h-64" /><Skeleton className="h-64" /></div> : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 [&>*]:min-w-0">
+            <div className="min-w-0 lg:col-span-3"><MuscleMap /></div>
             <div className="min-w-0 lg:col-span-3"><LiftProgress /></div>
-            <Card className="lg:col-span-2"><CardHeader title="Workouts per week" subtitle={`${history.stats.total_completed} total, ${history.stats.avg_duration_min} min on average, ${history.stats.streak} in a row`} icon={<CalendarDays className="h-4 w-4" />} />
-              <div className="px-2 pb-3 pt-2"><ActivityChart data={history.stats.weekly_counts} xKey="week_start" height={240} /></div></Card>
+            <div className="min-w-0 lg:col-span-2"><TrainingHistory /></div>
             <Card><CardHeader title="Saved & recent plans" icon={<Bookmark className="h-4 w-4" />} />
               <div className="space-y-2 p-5">
                 {history.plans.slice(0, 6).map(p => (
@@ -474,6 +489,7 @@ export default function WorkoutPlanner() {
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime/10 text-lime"><Check className="h-4 w-4" /></div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{s.name}</p><p className="text-xs text-fg-dim">{new Date(s.started_at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}, {s.exercises.filter(e => e.completed).length} of {s.exercises.length} exercises</p></div>
                     <span className="flex items-center gap-1 text-sm tabular-nums text-fg-muted"><Clock className="h-3.5 w-3.5" />{s.duration_minutes} min</span>
+                    <button aria-label={`Save ${s.name} as a routine`} title="Save as a routine" disabled={savingRoutine === s.id} onClick={() => saveAsRoutine(s)} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fg-dim hover:bg-white/5 hover:text-lime disabled:opacity-40 sm:h-9 sm:w-9"><BookmarkPlus className="h-4 w-4" /></button>
                   </div>
                 ))}
               </div></Card>
@@ -494,7 +510,7 @@ export default function WorkoutPlanner() {
               </div>
             )}
             <p className="mt-4 text-xs text-fg-dim">Refuel with protein and carbs within a few hours, and get good sleep tonight.</p>
-            <div className="mt-5 flex justify-center gap-2"><Button variant="secondary" icon={<TrendingUp className="h-4 w-4" />} onClick={() => { setSummary(null); setTab('history') }}>See your lifts</Button><Button onClick={() => setSummary(null)}>Done</Button></div>
+            <div className="mt-5 flex flex-wrap justify-center gap-2"><Button variant="secondary" icon={<BookmarkPlus className="h-4 w-4" />} loading={savingRoutine === summary.id} onClick={() => saveAsRoutine(summary)}>Save as routine</Button><Button variant="secondary" icon={<TrendingUp className="h-4 w-4" />} onClick={() => { setSummary(null); setTab('history') }}>See progress</Button><Button onClick={() => setSummary(null)}>Done</Button></div>
           </div>
         )}
       </Modal>

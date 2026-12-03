@@ -15,7 +15,7 @@ backend tests run twice, once on SQLite and once on PostgreSQL 16.
 cd backend && source .venv/bin/activate
 pip install -r requirements-dev.txt     # once: adds ruff
 ruff check .                            # lint
-python -m pytest -q                     # 233 tests
+python -m pytest -q                     # 250 tests
 ```
 
 The tests use a throwaway SQLite file, no external APIs and no LLM keys, so they are deterministic and need no network.
@@ -54,6 +54,9 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 | `test_recap.py` | Week bounds, a full week (workouts, volume, records, food, weight from the previous weigh-in, water, highlight), empty week, this week, highlights in kg or lb |
 | `test_buddies.py` | Invite codes (format, any case, a new code retires the old one), pairing both ways, buddies see only workout days, plan size and streak (no food, weight, photos or email), bad, own and demo codes, at most 5 buddies, sharing off, one nudge a day and marking seen, strangers can't nudge or remove, removing ends it for both, deleting an account removes pairings, export lists buddies, the demo's sample buddy |
 | `test_gap.py` | Fill my gap: every helper food exists, small gaps need nothing, options cover the gap without overdoing it, different foods in each option (whey once at most), diet and allergies (with aliases) respected, low calories left prefers lean foods and says so, readable servings, the endpoint follows today's log |
+| `test_muscles.py` | Muscle map: helper muscles count half, ticked exercises without sets count their planned sets, cardio left off, empty map, recovery windows (72 h / 48 h, half after a light touch), targets by experience, week-by-week history, ranges on lifts and weights |
+| `test_routines.py` | Your own exercises (unique names, also against the library; helpers; equipment by kind), routines (reps tidied, seconds only for timed moves, unknown exercises refused), starting a routine and logging it into lifts and the muscle map, saving a workout as a routine, deleted exercises kept in routines, privacy, export |
+| `test_measures.py` | Health measures: presets, duplicates, readings, 30-day change and whether it's good news, ranges and stats, typo and date checks (presets only), edit, delete, privacy |
 | `test_fasting.py` | Fasting: start (including earlier), end, ending within 5 minutes cancels, one at a time, 10–24 h goals, 36-hour backdating limit, no future times, end after start, editing without overlaps, delete, privacy between users, UTC storage, export |
 | `test_grocery.py` | Grocery list: every reference food has a shopping entry, cooked to raw amounts (rice, chicken, atta), pieces and litres, rounding up, aisle order and merged meals, AI-written plans matched by name (raw amounts kept), the endpoint and its limits |
 | `test_food_search.py` | Name search uses Open Food Facts' search service (brands cleaned, products without nutrition skipped), falls back to the classic search, shows FitAI's foods with a note when both are down, and ranks typo guesses after real matches |
@@ -65,7 +68,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 cd frontend
 npm run lint          # ESLint (TypeScript + React hooks rules)
 npm run typecheck     # strict TypeScript
-npm test              # 53 Vitest + Testing Library tests
+npm test              # 60 Vitest + Testing Library tests
 npm run build         # tsc + vite production build
 ```
 
@@ -76,6 +79,8 @@ npm run build         # tsc + vite production build
 | `utils/calendar.test.ts` | Next training date, one weekly event per day plus the check-in, escaping |
 | `utils/monitoring.test.ts` | Browser error reports drop users, headers, queries, console output and clicks |
 | `components/ui/Modal.test.tsx` | Sheets are named and take focus, Tab stays inside and focus returns on close, Escape closes only the top sheet |
+| `components/workout/Group2.test.tsx` | Muscle map rows (sets, target state, recovery wording, views); routine editor builds a routine from the picker (timed moves start at 30 sec, sets, order) and won't save without a name or exercises |
+| `components/progress/Measures.test.tsx` | Latest reading and good-news colouring, quick picks hide measures already tracked, a measure opens with its range, stats and chart |
 | `components/workout/NumCell.test.tsx` | Typing 42.5 key by key, letters ignored |
 | `pages/Register/Register.test.tsx` | Sign-up blocked until the consent box is ticked; links to both documents |
 | `components/dashboard/QuickLog.test.tsx` | Water: add a glass, undo disabled at zero, number restored if saving fails; weigh-in in lb saved as kg, impossible numbers refused; ending a break |

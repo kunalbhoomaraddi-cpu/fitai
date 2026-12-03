@@ -12,8 +12,9 @@ from app.database import get_db
 from app.models import User, WorkoutPlan, WorkoutSession
 from app.models._mixins import utcnow
 from app.schemas.lifestyle import SwapIn
-from app.schemas.plans import PlanDaysIn, StartWorkoutIn, UpdateSessionIn, WorkoutPlanIn
-from app.services import lift_service, progress_service
+from app.schemas.plans import CustomExerciseIn, PlanDaysIn, RoutineFromSessionIn, RoutineIn, StartWorkoutIn, UpdateSessionIn, WorkoutPlanIn
+from app.services import lift_service, muscle_service, progress_service
+from app.services import routine_service as rsvc
 from app.services import workout_service as wsvc
 from app.services.auth_service import require_profile
 from app.utils.ratelimit import ai_rate_limit
@@ -137,6 +138,10 @@ def start(body: StartWorkoutIn, user: User = Depends(require_profile), db: Sessi
         t = wsvc.travel_workout(user.profile.goal, user.profile.experience)
         name, exercises = t["name"], t["exercises"]
         body.plan_id = None
+    elif body.routine_id:
+        r = _rcall(rsvc.own_routine, db, user.id, body.routine_id)
+        name, exercises = r.name, rsvc.session_exercises(db, r)
+        body.plan_id = None
     elif body.plan_id:
         p = _own_plan(db, user, body.plan_id)
         if body.day_index >= len(p.days):
@@ -254,9 +259,9 @@ def stats(user: User = Depends(require_profile), db: Session = Depends(get_db)):
 
 
 @router.get("/lifts")
-def lifts(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+def lifts(weeks: int = Query(52, ge=4, le=520), user: User = Depends(require_profile), db: Session = Depends(get_db)):
     """Per-lift progress from logged sets: estimated 1-rep max, best set, personal records."""
-    return lift_service.lift_progress(db, user.id)
+    return lift_service.lift_progress(db, user.id, weeks)
 
 
 @router.get("/library")
@@ -267,3 +272,79 @@ def library(muscle: str | None = None, equipment: str | None = None, _: User = D
 @router.get("/exercise-info")
 def exercise_info(name: str = Query(min_length=2, max_length=80), _: User = Depends(require_profile)):
     return wsvc.wger_exercise_info(name)
+
+
+# ---------- muscle map and long-range history ----------
+
+@router.get("/muscles")
+def muscles(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Sets per muscle in the last 7 days against a weekly target, and how recovered each muscle is."""
+    return muscle_service.muscle_map(db, user.id, user.profile.experience)
+
+
+@router.get("/weekly")
+def weekly(weeks: int = Query(26, ge=4, le=260), user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Week-by-week workouts, sets, weight moved and sets per muscle."""
+    return muscle_service.weekly_training(db, user.id, weeks)
+
+
+# ---------- your own exercises and routines ----------
+
+def _rcall(fn, *args):
+    try:
+        return fn(*args)
+    except rsvc.RoutineError as e:
+        raise HTTPException(e.status, e.message) from None
+
+
+@router.get("/catalogue")
+def catalogue(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Every exercise a routine can use: yours first, then the library."""
+    return rsvc.catalogue(db, user.id)
+
+
+@router.get("/custom-exercises")
+def custom_list(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return [rsvc.custom_out(c) for c in rsvc.list_custom(db, user.id)]
+
+
+@router.post("/custom-exercises", status_code=201)
+def custom_add(body: CustomExerciseIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return rsvc.custom_out(_rcall(rsvc.add_custom, db, user.id, body.name, body.muscle, body.secondary, body.kind, body.equipment, body.notes))
+
+
+@router.put("/custom-exercises/{cid}")
+def custom_edit(cid: int, body: CustomExerciseIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return rsvc.custom_out(_rcall(rsvc.edit_custom, db, user.id, cid, body.name, body.muscle, body.secondary, body.kind, body.equipment, body.notes))
+
+
+@router.delete("/custom-exercises/{cid}", status_code=204)
+def custom_delete(cid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _rcall(rsvc.delete_custom, db, user.id, cid)
+
+
+@router.get("/routines")
+def routine_list(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return [rsvc.routine_out(db, r) for r in rsvc.list_routines(db, user.id)]
+
+
+@router.post("/routines", status_code=201)
+def routine_add(body: RoutineIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    items = [i.model_dump() for i in body.exercises]
+    return rsvc.routine_out(db, _rcall(rsvc.create_routine, db, user.id, body.name, items))
+
+
+@router.post("/routines/from-session", status_code=201)
+def routine_from_session(body: RoutineFromSessionIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return rsvc.routine_out(db, _rcall(rsvc.from_session, db, user.id, body.session_id, body.name))
+
+
+@router.put("/routines/{rid}")
+def routine_edit(rid: int, body: RoutineIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    items = [i.model_dump() for i in body.exercises]
+    return rsvc.routine_out(db, _rcall(rsvc.update_routine, db, user.id, rid, body.name, items))
+
+
+@router.delete("/routines/{rid}", status_code=204)
+def routine_delete(rid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _rcall(rsvc.delete_routine, db, user.id, rid)

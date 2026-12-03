@@ -30,7 +30,7 @@ from app.models import (
     WorkoutPlan,
     WorkoutSession,
 )
-from app.services import buddy_service, fasting_service
+from app.services import buddy_service, fasting_service, measure_service, routine_service
 from app.utils.clock import local_today
 
 SKIP_COLUMNS = {"hashed_password", "image", "thumb", "user_id"}
@@ -41,7 +41,8 @@ Exported on {date} for {email}.
 
 fitai-data.json   Every record FitAI holds about you: account, profile, food log, saved meals, meal and
                   workout plans, workouts with every set, weigh-ins, measurements, water, breaks,
-                  weekly check-ins, achievements, coach conversations, workout buddies and fasts.
+                  weekly check-ins, achievements, coach conversations, workout buddies, fasts, your own
+                  exercises and routines, and the health measures you track.
 food_log.csv      Your food log, one row per item (opens in Excel or Google Sheets).
 weights.csv       Your weigh-ins.
 workout_sets.csv  Every set you logged.
@@ -105,6 +106,8 @@ def build_export(db: Session, user: User):
         "coach_conversations": convs,
         "workout_buddies": buddy_service.export_rows(db, user),
         "fasts": fasting_service.export_rows(db, user.id),
+        **routine_service.export_rows(db, user.id),
+        "health_measures": measure_service.export_rows(db, user.id),
         "progress_photos": [{**_row(p), "file": f"photos/{p.taken_on.isoformat()}-{p.pose}-{p.id}.jpg"} for p in photos],
     }
 

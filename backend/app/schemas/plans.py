@@ -55,9 +55,36 @@ class StartWorkoutIn(BaseModel):
     plan_id: int | None = None
     day_index: int = Field(ge=0, le=7, default=0)
     travel: bool = False  # a no-equipment session for when you're away from your gym
+    routine_id: int | None = None  # one of your own routines
 
 
 class UpdateSessionIn(BaseModel):
     # Each exercise may carry a set_log of {kg, reps, done}; capped so a session can't grow without limit.
     exercises: list[dict] | None = Field(default=None, max_length=40)
     status: Literal["in_progress", "completed", "abandoned"] | None = None
+
+
+class CustomExerciseIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    muscle: str = Field(max_length=20)
+    secondary: list[str] = Field(default_factory=list, max_length=5)
+    kind: Literal["weighted", "bodyweight", "timed"] = "weighted"
+    equipment: list[str] = Field(default_factory=list, max_length=6)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class RoutineItemIn(BaseModel):
+    exercise_id: str = Field(min_length=1, max_length=40)
+    sets: int = Field(default=3, ge=1, le=10)
+    reps: str = Field(default="", max_length=12)
+    rest_seconds: int = Field(default=90, ge=0, le=600)
+
+
+class RoutineIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    exercises: list[RoutineItemIn] = Field(min_length=1, max_length=20)
+
+
+class RoutineFromSessionIn(BaseModel):
+    session_id: int
+    name: str | None = Field(default=None, max_length=80)

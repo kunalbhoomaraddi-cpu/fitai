@@ -33,7 +33,7 @@ export function InstallBanner() {
       <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Get the FitAI app</p><p className="text-xs text-fg-muted">Opens full screen from your home screen. Free, no app store.</p></div>
       <Button size="sm" onClick={() => (mode === 'prompt' ? install() : setSteps(true))}>Install</Button>
-      <button onClick={close} aria-label="Not now" className="p-1 text-fg-dim hover:text-fg"><X className="h-4 w-4" /></button>
+      <button onClick={close} aria-label="Not now" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-fg-dim hover:text-fg"><X className="h-4 w-4" /></button>
       <IOSSteps open={steps} onClose={() => setSteps(false)} />
     </div>
   )

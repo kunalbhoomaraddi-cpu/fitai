@@ -15,7 +15,7 @@ backend tests run twice, once on SQLite and once on PostgreSQL 16.
 cd backend && source .venv/bin/activate
 pip install -r requirements-dev.txt     # once: adds ruff
 ruff check .                            # lint
-python -m pytest -q                     # 231 tests
+python -m pytest -q                     # 233 tests
 ```
 
 The tests use a throwaway SQLite file, no external APIs and no LLM keys, so they are deterministic and need no network.
@@ -44,6 +44,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 | `test_training_days.py` | Plans on the user's chosen weekdays, moving an existing plan's days, dashboard follows the new days |
 | `test_demo.py` | Each demo visitor gets a private copy, copies expire, the demo email domain is reserved |
 | `test_deploy_config.py` | Production safety checks, Neon URL normalising, trimming pasted settings, keys hidden in logs, Brevo and Gmail API email |
+| `test_api.py` (headers) | Security headers on API responses |
 | `test_api.py` (consent) | Sign-up refused without accepting the terms, older accounts asked once, demo copies never asked |
 | `test_monitoring.py` | Error reports carry no request body, query, token, cookies, user or local variables; Sentry off without a DSN; rate-limit counters are forgotten after their window |
 | `test_lifestyle.py` | Water goal and logging (undo, no negatives, no future days, private), streak rules (one rest day, freezes earned and used, at most 2, break days not missed), breaks (maintenance target, dashboard, end now, limits, overlaps, privacy, coach told), a timing-out AI gets one short try for the dashboard tip, meal plans, workout notes and check-ins |
@@ -53,7 +54,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 | `test_recap.py` | Week bounds, a full week (workouts, volume, records, food, weight from the previous weigh-in, water, highlight), empty week, this week, highlights in kg or lb |
 | `test_buddies.py` | Invite codes (format, any case, a new code retires the old one), pairing both ways, buddies see only workout days, plan size and streak (no food, weight, photos or email), bad, own and demo codes, at most 5 buddies, sharing off, one nudge a day and marking seen, strangers can't nudge or remove, removing ends it for both, deleting an account removes pairings, export lists buddies, the demo's sample buddy |
 | `test_gap.py` | Fill my gap: every helper food exists, small gaps need nothing, options cover the gap without overdoing it, different foods in each option (whey once at most), diet and allergies (with aliases) respected, low calories left prefers lean foods and says so, readable servings, the endpoint follows today's log |
-| `test_fasting.py` | Fasting: start (including earlier), end, one at a time, 10–24 h goals, 36-hour backdating limit, no future times, end after start, editing without overlaps, delete, privacy between users, UTC storage, export |
+| `test_fasting.py` | Fasting: start (including earlier), end, ending within 5 minutes cancels, one at a time, 10–24 h goals, 36-hour backdating limit, no future times, end after start, editing without overlaps, delete, privacy between users, UTC storage, export |
 | `test_grocery.py` | Grocery list: every reference food has a shopping entry, cooked to raw amounts (rice, chicken, atta), pieces and litres, rounding up, aisle order and merged meals, AI-written plans matched by name (raw amounts kept), the endpoint and its limits |
 | `test_food_search.py` | Name search uses Open Food Facts' search service (brands cleaned, products without nutrition skipped), falls back to the classic search, shows FitAI's foods with a note when both are down, and ranks typo guesses after real matches |
 | `test_ai_provider.py`, `test_real_llm_paths.py` | Provider selection, Gemini schema conversion, a simulated tool-calling round trip |
@@ -64,7 +65,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 cd frontend
 npm run lint          # ESLint (TypeScript + React hooks rules)
 npm run typecheck     # strict TypeScript
-npm test              # 50 Vitest + Testing Library tests
+npm test              # 53 Vitest + Testing Library tests
 npm run build         # tsc + vite production build
 ```
 
@@ -74,6 +75,7 @@ npm run build         # tsc + vite production build
 | `utils/workout.test.ts` | Typed decimals and commas, "8–12" read as 8, progression tips in kg and lb |
 | `utils/calendar.test.ts` | Next training date, one weekly event per day plus the check-in, escaping |
 | `utils/monitoring.test.ts` | Browser error reports drop users, headers, queries, console output and clicks |
+| `components/ui/Modal.test.tsx` | Sheets are named and take focus, Tab stays inside and focus returns on close, Escape closes only the top sheet |
 | `components/workout/NumCell.test.tsx` | Typing 42.5 key by key, letters ignored |
 | `pages/Register/Register.test.tsx` | Sign-up blocked until the consent box is ticked; links to both documents |
 | `components/dashboard/QuickLog.test.tsx` | Water: add a glass, undo disabled at zero, number restored if saving fails; weigh-in in lb saved as kg, impossible numbers refused; ending a break |

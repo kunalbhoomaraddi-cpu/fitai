@@ -54,6 +54,18 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allo
                    allow_headers=["Authorization", "Content-Type", "X-Timezone"])
 register_exception_handlers(app)
 
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    """Basic hardening headers on every API response (the web app gets its own from Vercel)."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if settings.environment == "production":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
 API = "/api"
 for r in (auth, profile, dashboard, coach, diet, workouts, nutrition, progress, checkins, photos, buddies, fasting, settings_router):
     app.include_router(r.router, prefix=API)

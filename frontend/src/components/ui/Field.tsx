@@ -39,7 +39,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
     <div role="radiogroup" className="inline-flex rounded-xl border border-line bg-ink-900 p-1">
       {options.map(([v, l]) => (
         <button type="button" role="radio" aria-checked={v === value} key={String(v)} onClick={() => onChange(v)}
-          className={clsx('rounded-lg font-medium transition', size === 'sm' ? 'min-h-9 px-3 py-1.5 text-[13px] sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs' : 'min-h-10 px-3.5 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-[13px]',
+          className={clsx('rounded-lg font-medium transition', size === 'sm' ? 'min-h-10 min-w-10 px-3 py-1.5 text-[13px] sm:min-h-0 sm:min-w-0 sm:px-2.5 sm:py-1 sm:text-xs' : 'min-h-10 px-3.5 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-[13px]',
             v === value ? 'bg-ink-700 text-fg shadow-sm ring-1 ring-line-strong' : 'text-fg-muted hover:text-fg')}>
           {l}
         </button>

@@ -119,7 +119,7 @@ export default function Onboarding() {
             <h1 className="mt-3 font-display text-[44px] font-extrabold uppercase leading-[.92] tracking-[.01em]">Let's get to know you</h1>
             <p className="mt-2 text-sm text-fg-muted">We use these to calculate your energy needs with the Mifflin-St Jeor equation.</p>
             <div className="mt-6 mb-6"><Segmented options={[['metric', 'Metric (kg, cm)'], ['imperial', 'Imperial (lb, ft)']] as const} value={units} onChange={setUnits} /></div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2"><Label htmlFor="n">Full name</Label><Input id="n" value={f.name} onChange={e => set('name', e.target.value)} /></div>
               <div><Label htmlFor="age">Age</Label><Input id="age" type="number" inputMode="numeric" value={f.age} onChange={e => set('age', e.target.value)} suffix="years" /></div>
               <div><Label htmlFor="g" hint="Optional">Gender</Label>

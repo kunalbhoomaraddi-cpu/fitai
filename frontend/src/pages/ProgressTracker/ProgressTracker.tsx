@@ -79,9 +79,9 @@ export default function ProgressTracker() {
       <PageHeader title="Progress" subtitle="Daily weight jumps around with water and salt. Weekly averages show where you are really heading."
         actions={<Button variant="secondary" onClick={() => nav('/photos')} icon={<Camera className="h-4 w-4" />}>Progress photos</Button>} />
 
-      {!a ? <div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64 lg:col-span-2" /></div> : (
+      {!a ? <div className="grid grid-cols-1 gap-4 lg:grid-cols-3"><Skeleton className="h-64" /><Skeleton className="h-64 lg:col-span-2" /></div> : (
         <div className="space-y-5">
-          <div className="grid gap-5 lg:grid-cols-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 [&>*]:min-w-0">
             <Card className="p-5">
               <div className="flex items-center justify-between"><p className="font-semibold">Goal progress</p><button onClick={() => { setTarget(String(+(units === 'imperial' ? kgToLb(wa.target_weight_kg) : wa.target_weight_kg).toFixed(1))); setTOpen(true) }} className="-my-2 -mr-2 flex min-h-10 items-center gap-1 px-2 text-[13px] text-fg-muted hover:text-lime sm:text-xs"><Pencil className="h-3 w-3" />Edit target</button></div>
               <div className="mt-4 flex items-center gap-5">
@@ -126,7 +126,7 @@ export default function ProgressTracker() {
             <div className="px-2 pb-4 pt-2">{series.length >= 2 ? <WeightChart data={series} target={wa.target_weight_kg} units={units} height={300} /> : <EmptyState className="m-3" icon={<Scale className="h-5 w-5" />} title="Log at least two weigh-ins" art="progress-hero" text="Your chart and weekly averages will appear here." />}</div>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
             <Card className="relative overflow-hidden border-lime/25">
               <CardHeader title="AI progress analysis" subtitle="Grounded in your stored weigh-ins, workouts and food logs" icon={<Bot className="h-4 w-4" />}
                 action={<Button size="sm" onClick={runAi} loading={aiLoading} icon={<Sparkles className="h-3.5 w-3.5" />}>{ai ? 'Re-analyse' : 'Analyse'}</Button>} />
@@ -164,7 +164,7 @@ export default function ProgressTracker() {
             </Card>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
             <Card>
               <CardHeader title="Body measurements" subtitle={`${measures.data?.length ?? 0} entries`} icon={<Ruler className="h-4 w-4" />} action={<Button size="sm" variant="secondary" onClick={() => setMOpen(true)} icon={<Plus className="h-3.5 w-3.5" />}>Add</Button>} />
               <div className="px-2 pb-3 pt-2">

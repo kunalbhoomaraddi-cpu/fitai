@@ -13,10 +13,10 @@ function LegalShell({ title, children }: { title: string; children: ReactNode })
     <div className="min-h-screen">
       <header className="border-b border-line-soft pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
-          <Link to="/" aria-label="FitAI home"><Logo /></Link>
+          <Link to="/" aria-label="FitAI home" className="inline-flex min-h-11 items-center"><Logo /></Link>
           <div className="flex gap-5 text-sm text-fg-muted">
-            <Link to="/privacy" className="hover:text-fg">Privacy</Link>
-            <Link to="/terms" className="hover:text-fg">Terms</Link>
+            <Link to="/privacy" className="inline-block py-2.5 hover:text-fg">Privacy</Link>
+            <Link to="/terms" className="inline-block py-2.5 hover:text-fg">Terms</Link>
           </div>
         </div>
       </header>

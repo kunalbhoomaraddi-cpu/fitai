@@ -9,7 +9,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       <div className="relative hidden overflow-hidden lg:block">
         <Photo name="auth-side" alt="Athlete training in a modern gym" className="absolute inset-0" overlay="strong" position="center 30%" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12">
-          <Link to="/" aria-label="FitAI home"><Logo /></Link>
+          <Link to="/" aria-label="FitAI home" className="inline-flex min-h-11 items-center"><Logo /></Link>
           <div className="max-w-lg">
             <h1 className="font-display text-[72px] font-extrabold uppercase leading-[.9] tracking-[.01em] text-fg">Your numbers.<br />Your plan.<br />Your coach.</h1>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-fg-muted">Targets from proven formulas, meals and workouts built around them, and a coach that reads your real progress before it answers.</p>
@@ -24,7 +24,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       </div>
       <div className="relative flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="relative w-full max-w-[420px]">
-          <Link to="/" className="mb-10 block lg:hidden" aria-label="FitAI home"><Logo /></Link>
+          <Link to="/" className="mb-10 inline-flex min-h-11 items-center lg:hidden" aria-label="FitAI home"><Logo /></Link>
           {children}
         </div>
       </div>

@@ -25,6 +25,12 @@ def test_start_and_end_a_fast(client, auth):
     assert o["stats"] == {"fasts_30d": 1, "goals_met_30d": 1, "longest_hours": h["hours"], "average_hours": round(h["hours"], 1)}
 
 
+def test_ending_right_away_cancels(client, auth):
+    client.post("/api/fasting/start", json={"target_hours": 16}, headers=auth)
+    o = client.post("/api/fasting/end", headers=auth).json()
+    assert o["active"] is None and o["history"] == []
+
+
 def test_one_fast_at_a_time(client, auth):
     client.post("/api/fasting/start", json={"target_hours": 14}, headers=auth)
     r = client.post("/api/fasting/start", json={"target_hours": 14}, headers=auth)

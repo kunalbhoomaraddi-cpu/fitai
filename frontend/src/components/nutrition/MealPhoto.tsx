@@ -89,7 +89,7 @@ export function MealPhoto({ open, onClose, date, onAdded }: { open: boolean; onC
       {!preview && (
         <div className="space-y-4">
           <p className="text-sm text-fg-muted">Take a photo of your plate. FitAI spots each food, estimates the portion and works out the calories from its food database. You check it before anything is saved.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button onClick={() => camRef.current?.click()} className="flex flex-col items-center gap-2 rounded-2xl border border-lime/40 bg-lime/[0.06] px-4 py-8 text-center transition hover:bg-lime/10">
               <Camera className="h-7 w-7 text-lime" /><span className="font-semibold">Take a photo</span><span className="text-xs text-fg-dim">Opens the camera on your phone</span>
             </button>

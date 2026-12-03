@@ -87,7 +87,7 @@ export default function Buddies() {
           </Card>
 
           {!o.demo && (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader title="Your invite code" subtitle="A friend types this to pair with you" icon={<Share2 className="h-4 w-4" />} />
                 <div className="space-y-4 p-5 pt-1">

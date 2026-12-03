@@ -102,7 +102,7 @@ export default function DietPlanner() {
         actions={<Button variant="secondary" onClick={openHistory} icon={<History className="h-4 w-4" />}>Previous plans</Button>} />
       {plan && groceryOpen && <GroceryList open onClose={() => setGroceryOpen(false)} planId={plan.id} />}
 
-      <div className="grid gap-6 xl:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[340px_1fr]">
         <Card id="plan-settings" className={clsx('h-fit xl:sticky xl:top-24', plan && 'order-last xl:order-none')}>
           <CardHeader title="Plan settings" subtitle="Prefilled from your profile" icon={<Wand2 className="h-4 w-4" />} />
           <div className="space-y-4 p-5">

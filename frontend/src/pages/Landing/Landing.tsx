@@ -99,7 +99,7 @@ export default function Landing() {
       {/* NAV */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-line-soft bg-ink-950/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-          <Link to="/" aria-label="FitAI home"><Logo /></Link>
+          <Link to="/" aria-label="FitAI home" className="inline-flex min-h-11 items-center"><Logo /></Link>
           <nav className="ml-6 hidden items-center gap-7 text-sm text-fg-muted md:flex">
             {NAV.map(([h, l]) => <a key={h} href={h} className="transition hover:text-fg">{l}</a>)}
           </nav>

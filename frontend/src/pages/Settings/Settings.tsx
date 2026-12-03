@@ -107,7 +107,7 @@ export default function Settings() {
       <div className="space-y-5">
         <div className="space-y-5">
         <Section id="personal" icon={<User className="h-4 w-4" />} title="Personal information" desc="Used to work out your calorie and protein targets.">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><Label htmlFor="nm">Full name</Label><Input id="nm" value={name} onChange={e => setName(e.target.value)} /></div>
             <div><Label htmlFor="age">Age</Label><Input id="age" type="number" value={p.age} onChange={e => upd('age', +e.target.value)} suffix="years" /></div>
             <div><Label htmlFor="g" hint="Optional">Gender</Label><Select id="g" value={p.gender ?? ''} onChange={e => upd('gender', (e.target.value || null) as any)}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select></div>
@@ -118,7 +118,7 @@ export default function Settings() {
           </div>
         </Section>
         <Section id="fitness" icon={<Dumbbell className="h-4 w-4" />} title="Fitness preferences" desc="Shapes your targets and generated workouts.">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><Label htmlFor="goal">Primary goal</Label><Select id="goal" value={p.goal} onChange={e => upd('goal', e.target.value as any)}>{Object.entries(GOAL_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></div>
             <div><Label htmlFor="act">Activity level</Label><Select id="act" value={p.activity_level} onChange={e => upd('activity_level', e.target.value as any)}>{Object.entries(ACTIVITY_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></div>
             <div><Label>Experience</Label><Segmented size="sm" options={[['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']] as const} value={p.experience} onChange={v => upd('experience', v)} /></div>
@@ -173,7 +173,7 @@ export default function Settings() {
         <Section id="account" icon={<KeyRound className="h-4 w-4" />} title="Account" desc={user.email}>
           <div className="space-y-5">
             {user.is_demo ? <Notice tone="demo">This is a demo account. Create your own account to set a password.</Notice> : (
-              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <div><Label htmlFor="cp">Current password</Label><Input id="cp" type="password" autoComplete="current-password" value={pw.current} onChange={e => setPw({ ...pw, current: e.target.value })} /></div>
                 <div><Label htmlFor="np">New password</Label><Input id="np" type="password" autoComplete="new-password" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} /></div>
                 <Button variant="secondary" onClick={changePw} loading={pwBusy} disabled={!pw.current || pw.next.length < 8}>Update</Button>

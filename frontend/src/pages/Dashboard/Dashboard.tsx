@@ -167,7 +167,7 @@ export default function Dashboard() {
       <AdaptiveSuggestion onChanged={() => reload(true)} />
 
       {/* QUICK LOG */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <WaterCard initial={d.water} />
         <WeighInCard units={units} lastKg={lastWeigh?.weight_kg ?? null} lastDate={lastWeigh?.date ?? null} onSaved={() => reload(true)} />
         <div className="sm:col-span-2 xl:col-span-1"><BreakCard active={brk} onChanged={() => reload(true)} /></div>
@@ -178,7 +178,7 @@ export default function Dashboard() {
       <BuddiesCard />
 
       {/* WEIGHT + NUTRITION */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader title="Weight trend" subtitle={w.trend_kg_per_week != null ? `4-week trend ${w.trend_kg_per_week > 0 ? '+' : ''}${fmtWeight(w.trend_kg_per_week, units, 2)}/week` : 'Log weigh-ins to see your trend'}
             icon={w.trend_kg_per_week != null && w.trend_kg_per_week > 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
@@ -205,7 +205,7 @@ export default function Dashboard() {
       </section>
 
       {/* AI + UPCOMING + QUOTE */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="border-l-2 border-l-lime">
           <div className="p-5">
             <div className="flex items-center justify-between">
@@ -250,7 +250,7 @@ export default function Dashboard() {
       </section>
 
       {/* CHARTS */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card><CardHeader title="Daily calories" subtitle="Last 14 days vs target" icon={<Flame className="h-4 w-4" />} />
           <div className="px-2 pb-3 pt-2"><CaloriesChart data={d.nutrition_history} target={tg.calories} /></div></Card>
         <Card><CardHeader title="Protein intake" subtitle={`Target ${tg.protein_g} g/day`} icon={<Beef className="h-4 w-4" />} />
@@ -260,7 +260,7 @@ export default function Dashboard() {
       </section>
 
       {/* CHALLENGES + ACHIEVEMENTS + QUICK ACTIONS */}
-      <section className="grid gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader title="Weekly challenges" subtitle="Resets every Monday" icon={<Zap className="h-4 w-4" />} />
           <div className="space-y-4 p-5">

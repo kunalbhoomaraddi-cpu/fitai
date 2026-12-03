@@ -12,6 +12,7 @@ from app.models import Fast
 MIN_GOAL_H, MAX_GOAL_H = 10, 24
 BACKDATE_LIMIT = timedelta(hours=36)  # "I started earlier" can go back this far
 MAX_LENGTH = timedelta(hours=72)      # anything longer is almost certainly a forgotten timer
+MIN_KEEP = timedelta(minutes=5)   # shorter than this and "End fast" cancels instead
 HISTORY = 30
 
 
@@ -85,11 +86,16 @@ def start(db: Session, user_id: int, target_hours: int, started_at: datetime | N
     return f
 
 
-def end(db: Session, user_id: int, ended_at: datetime | None = None) -> Fast:
+def end(db: Session, user_id: int, ended_at: datetime | None = None) -> Fast | None:
     f = active(db, user_id)
     if f is None:
         raise FastError(404, "You're not fasting right now.")
     t = to_utc(ended_at) or now()
+    if ended_at is None and t - to_utc(f.started_at) < MIN_KEEP:
+        # Ended moments after starting: almost always a mis-tap, so cancel it rather than log a 0-minute fast.
+        db.delete(f)
+        db.commit()
+        return None
     _check_times(f.started_at, t)
     f.ended_at = t
     db.commit()

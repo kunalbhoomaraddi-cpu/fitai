@@ -214,3 +214,10 @@ def test_recent_foods_are_distinct_and_newest_first(client, auth):
     names = [r["name"] for r in client.get("/api/nutrition/recent", headers=auth).json()]
     assert names == ["dal", "Roti"]
     assert client.get("/api/nutrition/recent").status_code == 401
+
+
+def test_security_headers(client):
+    r = client.get("/api/health")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"

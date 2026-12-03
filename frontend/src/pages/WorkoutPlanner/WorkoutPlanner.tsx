@@ -416,7 +416,7 @@ export default function WorkoutPlanner() {
             ))}
 
       {tab === 'generate' && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
           <div>
             <p className="mb-3 text-sm font-medium text-fg-muted">Choose a training style</p>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -453,7 +453,7 @@ export default function WorkoutPlanner() {
 
       {tab === 'history' && (
         !history ? <div className="space-y-4"><Skeleton className="h-64" /><Skeleton className="h-64" /></div> : (
-          <div className="grid gap-5 lg:grid-cols-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 [&>*]:min-w-0">
             <div className="min-w-0 lg:col-span-3"><LiftProgress /></div>
             <Card className="lg:col-span-2"><CardHeader title="Workouts per week" subtitle={`${history.stats.total_completed} total, ${history.stats.avg_duration_min} min on average, ${history.stats.streak} in a row`} icon={<CalendarDays className="h-4 w-4" />} />
               <div className="px-2 pb-3 pt-2"><ActivityChart data={history.stats.weekly_counts} xKey="week_start" height={240} /></div></Card>

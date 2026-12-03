@@ -60,7 +60,7 @@ function Report({ c }: { c: Checkin }) {
 
       {f.weight.losing_too_fast && <Notice tone="warn" icon={<AlertTriangle className="h-4 w-4" />}>Your weight dropped faster than about 1% of body weight this week. That pace often costs muscle and energy, so make sure you're eating enough, and talk to a professional if it continues.</Notice>}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card className="pb-5">
           <CardHeader icon={<Trophy className="h-4 w-4" />} title="Wins this week" />
           <ul className="mt-4 space-y-3 px-5">

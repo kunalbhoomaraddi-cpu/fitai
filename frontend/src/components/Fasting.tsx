@@ -81,7 +81,7 @@ function ActiveFast({ f, onChange }: { f: Fast; onChange: (o: FastingOverview) =
         </p>
         <p className="text-xs text-fg-dim">Started {dayLabel(f.started_at).toLowerCase()} at {clock(f.started_at)}</p>
       </div>
-      <Button full size="lg" loading={busy} onClick={() => call(() => fastingApi.end(), `Fast ended at ${hm(h)}`)}>End fast</Button>
+      <Button full size="lg" loading={busy} onClick={() => call(() => fastingApi.end(), h < 5 / 60 ? 'Fast cancelled' : `Fast ended at ${hm(h)}`)}>End fast</Button>
       <div>
         <Label>Goal</Label>
         <Segmented size="sm" options={GOALS} value={f.target_hours as (typeof GOALS)[number][0]} onChange={v => call(() => fastingApi.edit(f.id, { target_hours: v }))} />

@@ -2,6 +2,17 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 3 Dec 2026: full check, phone polish
+
+A from-scratch test of the whole app, live and locally, at phone widths of 320, 360 and 390 px and on desktop.
+
+- Fixed: on the smallest phones (320 px) the Weekly challenges card on the dashboard was wider than the screen and its right edge was cut off. Every stacked grid now keeps to the screen width.
+- Fixed: tapping "End fast" by mistake right after starting left a 0-minute fast in the history. Ending within 5 minutes now cancels it.
+- Pop-up sheets are easier to use with a keyboard or screen reader: each has a name, keeps focus inside while open, and returns focus where you were when it closes. With two sheets open, Escape closes only the top one.
+- Bigger tap targets on phones: the install banner's "Not now", the logo, the Privacy and Terms links, and small option pickers such as "Meals 3/4/5".
+- The API now sends basic security headers (no MIME sniffing, no framing, strict HTTPS).
+- Updated a development-only package (cross-spawn) flagged by npm audit.
+
 ## 27 Nov 2026: free extras that other apps charge for
 
 - **Warm-up and plate calculator.** In a workout, *Warm-up* on any loaded lift: type the working weight and get ramp-up sets (empty bar, then about 50%, 70% and 85%, fewer for light loads), the plates for each side of a 20, 15 or 10 kg bar (45/35/15 lb in pounds), and a picture of the loaded bar in competition colours. Dumbbell lifts get warm-ups per hand.

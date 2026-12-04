@@ -69,6 +69,8 @@ def test_coach_answers_with_groq_when_gemini_is_blocked(client, auth, both_keys)
     d = r.json()
     assert d["is_real_llm"] is True and d["notice"] is None
     assert d["message"]["provider"].startswith("groq:") and "calculate_macros" in d["message"]["tools_used"]
+    chat_bodies = [b for b in both_keys["groq_bodies"] if b.get("tools") is not None or b["messages"][-1]["role"] == "tool"]
+    assert chat_bodies and all(b["model"] == "openai/gpt-oss-120b" and b["reasoning_effort"] == "low" and b["max_tokens"] >= 4096 for b in chat_bodies)
     assert "145 g" in d["message"]["content"]
 
 

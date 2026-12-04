@@ -26,7 +26,7 @@ All secrets live in **`backend/.env`**, which is git-ignored. The browser never 
 | `AI_PROVIDER` | `auto` | `auto` (Gemini → Groq → demo), `gemini`, `groq` or `mock` |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Primary model (stable Flash, Nov 2026) |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used after retries fail with 429/5xx/404 |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Check https://console.groq.com/docs/models for current IDs |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Must be a model your Groq plan includes: check https://console.groq.com/settings/limits |
 | `GROQ_VISION_MODEL` | `qwen/qwen3.8-27b` | Reads meal photos when Gemini is unavailable. Check https://console.groq.com/docs/vision |
 | `AI_TIMEOUT_SECONDS` | `45` | Per-request timeout |
 | `AI_MAX_RETRIES` | `2` | Exponential backoff retries on 429/5xx |

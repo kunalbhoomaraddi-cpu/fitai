@@ -50,8 +50,15 @@ class GroqProvider(LLMProvider):
         msgs.append({"role": "user", "content": user_message})
         return {"messages": msgs}
 
+    def _tune(self, body: dict) -> dict:
+        """Reasoning models (gpt-oss) think before answering: keep that short so the answer always fits."""
+        if body["model"].startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"
+            body["max_tokens"] = max(body.get("max_tokens", 0), 4096)
+        return body
+
     def step(self, state, tools: list[ToolSpec] | None) -> LLMResult:
-        body = {"model": self.model, "messages": state["messages"], "temperature": 0.6, "max_tokens": 2048}
+        body = self._tune({"model": self.model, "messages": state["messages"], "temperature": 0.6, "max_tokens": 2048})
         if tools:
             body["tools"] = [{"type": "function", "function": {"name": t.name, "description": t.description,
                                                                 "parameters": t.parameters}} for t in tools]
@@ -72,8 +79,8 @@ class GroqProvider(LLMProvider):
             state["messages"].append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result, default=str)})
 
     def generate_json(self, system, prompt):
-        data = self._post({"model": self.model, "temperature": 0.7, "response_format": {"type": "json_object"},
-                           "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]})
+        data = self._post(self._tune({"model": self.model, "temperature": 0.7, "response_format": {"type": "json_object"},
+                                      "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}))
         return data["choices"][0]["message"]["content"]
 
     def generate_json_with_image(self, system: str, prompt: str, image_b64: str, mime: str = "image/jpeg") -> str:

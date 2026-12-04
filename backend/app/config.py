@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     gemini_fallback_model: str = "gemini-3.5-flash-lite"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"  # on Groq's free plan, with tool calling and JSON mode
     groq_vision_model: str = "qwen/qwen3.8-27b"  # for meal photos when Gemini is unavailable
     ai_timeout_seconds: float = 45.0
     ai_max_retries: int = 2

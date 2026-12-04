@@ -15,6 +15,9 @@ export function targetText(t: SetTarget, units: Units) {
     case 'add_reps': return { head: t.kg != null ? `${w(t.kg)}, aim for ${t.reps} reps` : `Aim for ${t.reps} reps`, why: `One more rep than your weakest set last time (${t.last_reps}).` }
     case 'hold': return { head: `Stay at ${w(t.kg)}`, why: `Build up to ${t.reps} reps on every set before adding weight (last time: ${t.last_reps}).` }
     case 'add_time': return { head: `Hold for ${t.reps} s`, why: `5 seconds longer than your best last time (${t.last_reps} s).` }
+    case 'deload': return t.kg != null
+      ? { head: `${w(t.kg)} × ${t.reps}`, why: 'Deload week: fewer sets at your usual weight. Leave reps in the tank; no new records this week.' }
+      : { head: 'Keep it easy', why: `Deload week: fewer sets, about ${t.reps} each like last time. No new records this week.` }
     case 'harder': return { head: `Aim for ${t.reps} reps, or a harder version`, why: `You hit the top of the range on every set. Slow the lowering to 3 seconds, or try a harder variation.` }
   }
 }

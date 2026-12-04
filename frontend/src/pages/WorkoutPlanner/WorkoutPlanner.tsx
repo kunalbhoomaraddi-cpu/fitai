@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { ArrowLeftRight, Link2, NotebookPen, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { ProgramCard } from '../../components/workout/ProgramCard'
 import { Badge, Bar, Button, Card, CardHeader, Celebration, Chip, EmptyState, ErrorState, Label, Modal, Notice, PageHeader, Photo, Ring, Segmented, Select, Skeleton, Switch } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -67,7 +68,7 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
           <div className="flex items-center gap-2"><span className="text-[11px] tabular-nums text-fg-dim">{String(index + 1).padStart(2, '0')}</span><p className="line-clamp-2 text-[15px] font-semibold leading-snug">{e.name}</p></div>
           <p className="mt-0.5 text-xs capitalize text-fg-muted">{e.muscle}{e.secondary.length ? `, ${e.secondary.slice(0, 2).join(', ')}` : ''}</p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[11.5px]">
-            <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.sets} sets</span>
+            <span className={clsx('rounded-md px-2 py-0.5 tabular-nums', e.deload ? 'bg-sky/10 text-sky' : 'bg-white/[0.05]')}>{e.deload && e.planned_sets ? `${e.sets} of ${e.planned_sets} sets` : `${e.sets} sets`}</span>
             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.reps} reps</span>
             <span className="flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums"><Timer className="h-3 w-3" />{e.rest_seconds}s</span>
             <button onClick={() => setDemoOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-lime/10 px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-lime transition hover:bg-lime/20"><Play className="h-3 w-3" />{hasDemo ? 'Demo' : 'How to'}</button>
@@ -268,6 +269,9 @@ function ActiveSession({ s, onChange, onFinish, onAbandon, onSwap, units }: { s:
       </div>
       <div className="space-y-3 p-4 sm:p-5">
         <Bar value={done} max={s.exercises.length} height="h-2" />
+        {s.exercises.some(e => e.deload) && (
+          <Notice tone="info" icon={<Info className="h-4 w-4" />}><span className="font-medium text-fg">Deload week.</span> About half your usual sets at the same weights. Finish feeling fresh; next week you pick up where you left off.</Notice>
+        )}
         <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-1">
           <span className="text-[13px] text-fg-muted">Rate how hard each set felt (RPE)</span>
           <Switch checked={rpe} onChange={toggleRpe} label="Rate effort for each set" />
@@ -485,6 +489,7 @@ export default function WorkoutPlanner() {
                   )}
                   {plan.coach_note && <div className="mt-5 flex gap-3 rounded-xl border border-line-soft bg-ink-900/70 p-4"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-lime" /><p className="text-[13.5px] leading-relaxed text-fg-muted">{plan.coach_note}</p></div>}
                 </Card>
+                <ProgramCard plan={plan} onChange={setPlan} />
                 {restToday && (
                   <Notice tone="info" icon={<CalendarDays className="h-4 w-4" />}>
                     <span className="font-medium text-fg">Today ({today}) is a rest day.</span> Next workout: {plan.days[nextIdx].name} on {plan.days[nextIdx].weekday}. Rest helps your muscles recover; a short walk or stretching is fine.

@@ -58,12 +58,20 @@ export interface DietPlan {
 export interface Exercise {
   exercise_id: string; name: string; muscle: string; secondary: string[]; equipment: string[]; instructions: string
   image: string; sets: number; reps: string; rest_seconds: number; completed: boolean; sets_done?: number; set_log?: SetEntry[]; target?: SetTarget
-  swapped_from?: string; note?: string; superset_next?: boolean
+  swapped_from?: string; note?: string; superset_next?: boolean; deload?: boolean; planned_sets?: number
 }
 export interface WorkoutDay { index: number; weekday: string; name: string; focus: string[]; duration_minutes: number; exercises: Exercise[] }
 export interface WorkoutPlan {
   id: number; title: string; split: string; inputs: Record<string, any>; days: WorkoutDay[]; generated_by: string
   coach_note: string | null; is_saved: boolean; rest_days: string[]; recovery_note: string | null; created_at: string; notice?: string | null
+  program?: Program | null
+}
+/** A 4, 6 or 8 week training block with deload weeks. */
+export type ProgramPhase = 'settle' | 'build' | 'push' | 'deload'
+export interface Program {
+  weeks: 4 | 6 | 8; start_on: string; end_on: string; deload_weeks: number[]; status: 'upcoming' | 'active' | 'finished'
+  week: number | null; starts_in: number; phase: ProgramPhase | null; title: string | null; text: string | null; deload: boolean
+  next_deload_on: string | null; schedule: { week: number; start_on: string; phase: ProgramPhase; title: string }[]
 }
 export interface WorkoutSession {
   id: number; plan_id: number | null; name: string; started_at: string; completed_at: string | null
@@ -86,7 +94,7 @@ export interface Lift {
 }
 
 /** Today's suggested weight and reps, worked out from the last time the exercise was logged (kg). */
-export interface SetTarget { action: 'add_weight' | 'add_reps' | 'hold' | 'add_time' | 'harder'; kg: number | null; reps: number; last_kg: number | null; last_reps: number }
+export interface SetTarget { action: 'add_weight' | 'add_reps' | 'hold' | 'add_time' | 'harder' | 'deload'; kg: number | null; reps: number; last_kg: number | null; last_reps: number }
 
 /** A meal the user saved to log again in one tap. */
 export interface SavedMeal { id: number; name: string; meal: MealType; items: RecentFood[]; totals: { calories: number; protein_g: number; carbs_g: number; fat_g: number } }

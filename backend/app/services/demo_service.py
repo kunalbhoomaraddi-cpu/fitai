@@ -98,7 +98,9 @@ def create_demo(db: Session) -> User:
     wp = WorkoutPlan(user_id=user.id, title=f"{plan_data['split_name']} · 4 days/week", split=plan_data["split"],
                      inputs={"goal": "weight_loss", "experience": "intermediate", "days_per_week": 4, "equipment": prof.equipment,
                              "duration_minutes": 50, "split": "auto", "target_muscles": [], "recovery": "standard",
-                             "rest_days": plan_data["rest_days"], "recovery_note": plan_data["recovery_note"]},
+                             "rest_days": plan_data["rest_days"], "recovery_note": plan_data["recovery_note"],
+                             # a 6-week block in its second week
+                             "program": {"weeks": 6, "start_on": (today - timedelta(days=9)).isoformat(), "deload_weeks": [6]}},
                      days=plan_data["days"], generated_by="fitai_engine (demo)", is_saved=True,
                      coach_note="Sample plan for the demo account: an upper/lower split that balances strength work with recovery while in a calorie deficit.")
     db.add(wp)

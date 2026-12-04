@@ -12,11 +12,22 @@ from app.database import get_db
 from app.models import User, WorkoutPlan, WorkoutSession
 from app.models._mixins import utcnow
 from app.schemas.lifestyle import SwapIn
-from app.schemas.plans import CustomExerciseIn, PlanDaysIn, RoutineFromSessionIn, RoutineIn, StartWorkoutIn, UpdateSessionIn, WorkoutPlanIn
+from app.schemas.plans import (
+    CustomExerciseIn,
+    PlanDaysIn,
+    ProgramIn,
+    RoutineFromSessionIn,
+    RoutineIn,
+    StartWorkoutIn,
+    UpdateSessionIn,
+    WorkoutPlanIn,
+)
 from app.services import lift_service, muscle_service, progress_service
+from app.services import program_service as psvc
 from app.services import routine_service as rsvc
 from app.services import workout_service as wsvc
 from app.services.auth_service import require_profile
+from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
 
 router = APIRouter(prefix="/workouts", tags=["workouts"])
@@ -27,6 +38,7 @@ def _plan_out(p: WorkoutPlan) -> dict:
     return {"id": p.id, "title": p.title, "split": p.split, "inputs": p.inputs, "days": p.days,
             "generated_by": p.generated_by, "coach_note": p.coach_note, "is_saved": p.is_saved,
             "rest_days": p.inputs.get("rest_days", []), "recovery_note": p.inputs.get("recovery_note"),
+            "program": psvc.state(p.inputs.get("program"), local_today()),
             "created_at": p.created_at.isoformat() + "Z"}
 
 
@@ -115,6 +127,28 @@ def change_plan_days(pid: int, body: PlanDaysIn, user: User = Depends(require_pr
     return _plan_out(p)
 
 
+@router.put("/plans/{pid}/program")
+def set_program(pid: int, body: ProgramIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Run this plan as a 4, 6 or 8 week block with deload weeks. Starting a block also saves the plan."""
+    p = _own_plan(db, user, pid)
+    try:
+        prog = psvc.make(body.weeks, body.start, local_today())
+    except psvc.ProgramError as e:
+        raise HTTPException(e.status, e.message) from None
+    p.inputs = {**p.inputs, "program": prog}
+    p.is_saved = True
+    db.commit()
+    return _plan_out(p)
+
+
+@router.delete("/plans/{pid}/program")
+def stop_program(pid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    p = _own_plan(db, user, pid)
+    p.inputs = {k: v for k, v in p.inputs.items() if k != "program"}
+    db.commit()
+    return _plan_out(p)
+
+
 @router.post("/plans/{pid}/save")
 def save_plan(pid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
     p = _own_plan(db, user, pid)
@@ -134,6 +168,7 @@ def start(body: StartWorkoutIn, user: User = Depends(require_profile), db: Sessi
     # one active session at a time
     for s in db.scalars(select(WorkoutSession).where(WorkoutSession.user_id == user.id, WorkoutSession.status == "in_progress")):
         s.status = "abandoned"
+    deload = False
     if body.travel:
         t = wsvc.travel_workout(user.profile.goal, user.profile.experience)
         name, exercises = t["name"], t["exercises"]
@@ -148,6 +183,8 @@ def start(body: StartWorkoutIn, user: User = Depends(require_profile), db: Sessi
             raise HTTPException(400, "Invalid day")
         day = p.days[body.day_index]
         name, exercises = day["name"], copy.deepcopy(day["exercises"])
+        prog = psvc.state(p.inputs.get("program"), local_today())
+        deload = bool(prog and prog["deload"])
     else:
         prof = user.profile
         day = wsvc.generate_plan(prof.goal, prof.experience, 1, prof.equipment, prof.workout_minutes)["days"][0]
@@ -162,6 +199,10 @@ def start(body: StartWorkoutIn, user: User = Depends(require_profile), db: Sessi
             e["target"] = target  # today's suggested weight/reps, from the last time it was logged
         else:
             e.pop("target", None)
+        e.pop("deload", None)
+        e.pop("planned_sets", None)
+        if deload:
+            psvc.deload_exercise(e)
     s = WorkoutSession(user_id=user.id, plan_id=body.plan_id, name=name, started_at=utcnow(), exercises=exercises,
                        status="in_progress")
     db.add(s)

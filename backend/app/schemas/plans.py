@@ -61,6 +61,11 @@ class PlanDaysIn(BaseModel):
     training_days: list[Weekday] = Field(min_length=1, max_length=6)
 
 
+class ProgramIn(BaseModel):
+    weeks: Literal[4, 6, 8] = 6
+    start: Literal["today", "monday"] = "today"
+
+
 class StartWorkoutIn(BaseModel):
     plan_id: int | None = None
     day_index: int = Field(ge=0, le=7, default=0)

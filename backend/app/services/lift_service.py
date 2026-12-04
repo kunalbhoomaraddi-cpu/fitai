@@ -155,6 +155,8 @@ def last_logged_sets(db: Session, user_id: int) -> dict[str, list[tuple[float | 
     for s in reversed(completed_sessions(db, user_id)):
         for ex in s.exercises or []:
             key = str(ex.get("exercise_id") or "")
+            if ex.get("deload"):
+                continue  # deload sets are lighter on purpose: progression carries on from the week before
             if key and key not in out:
                 sets = _clean_sets(ex)
                 if sets:

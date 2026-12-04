@@ -2,6 +2,14 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 4 Dec 2026: training blocks with deload weeks (Batch C)
+
+- **Training blocks** (Workouts, My plan): run your plan for 4, 6 or 8 weeks, starting today or next Monday. Week 1 is for finding your weights, middle weeks build, the week before a deload is a push week, and the last week (plus week 4 of an 8-week block) is a deload. A bar shows where you are and when the next deload starts.
+- **Deload weeks:** workouts started from the plan have about half the sets at your usual weights, with a *Deload week* note and *2 of 4 sets* on each exercise. Targets don't add weight that week, and next week's targets carry on from before the deload, so the lighter week never sets you back.
+- When a block ends, start the next one on the same plan with one tap. Routines and quick workouts are never changed by a block.
+- The demo account is in week 2 of a 6-week block.
+- Tests: 286 backend (6 new) and 78 frontend (4 new), plus a new phone browser test.
+
 ## 4 Dec 2026: week meal plans with meal prep (Batch C)
 
 - **Whole week** (Meal plan): one tap makes seven days of meals, each fitted to that day's own calorie and macro targets, so training and rest days can differ. Day tabs show each day's meals, and each meal can still be swapped, regenerated or marked as eaten.

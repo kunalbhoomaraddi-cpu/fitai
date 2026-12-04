@@ -185,4 +185,4 @@ def analyze(raw: bytes, user_id: int, preference: str | None = None, is_demo: bo
     totals["calories"] = round(totals["calories"])
     return {"items": items, "totals": totals, "is_food": bool(items),
             "note": str(data.get("note") or "")[:200] or None,
-            "model": provider.label, "seconds": round(time.monotonic() - started, 1)}
+            "model": getattr(provider, "vision_label", None) or provider.label, "seconds": round(time.monotonic() - started, 1)}

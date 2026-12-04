@@ -83,7 +83,7 @@ def test_meal_photo_falls_back_to_groq_vision(client, auth, both_keys, monkeypat
     from app.services import meal_photo_service as mps
     monkeypatch.setattr(mps, "_ai_jpeg", lambda raw: "aGVsbG8=")
     out = mps.analyze(b"x", user_id=1)
-    assert out["model"].startswith("groq:") and out["items"][0]["calories"] > 0
+    assert out["model"] == f"groq:{get_settings().groq_vision_model}" and out["items"][0]["calories"] > 0
     vision = both_keys["groq_bodies"][-1]
     assert vision["model"] == get_settings().groq_vision_model and vision["reasoning_effort"] == "none"
     assert vision["messages"][-1]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")

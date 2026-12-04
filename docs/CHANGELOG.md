@@ -2,6 +2,13 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 4 Dec 2026: full audit and tidy-up
+
+- **Full audit:** every automated test, every browser suite (desktop and phone), a phone layout audit of 76 page states, and a live check of every API route and page on the production site. Everything passed; see the audit report.
+- Meal photos now record the vision model that read them (it showed Groq's chat model before).
+- README describes the AI setup as it now runs: Gemini, with Groq taking over automatically.
+- Dependency updates (from Dependabot, tested here): httpx 0.29.0, pytest 9.2.0, vite 8.4.1, typescript-eslint 8.74.0, postcss 8.5.34, autoprefixer 10.7.1, @types/node 22.20.7. No known vulnerabilities in either side.
+
 ## 4 Dec 2026: the AI switches to Groq when Gemini refuses
 
 - **Found on the live app:** Gemini had started refusing every request from the API server ("User location is not supported for the API use"). Google blocks some cloud server addresses, including Render's Singapore region. The coach, AI meal plans, workout notes and the dashboard tip quietly fell back to the built-in rules, and meal photos failed.

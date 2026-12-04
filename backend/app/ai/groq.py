@@ -94,4 +94,5 @@ class GroqProvider(LLMProvider):
         if "qwen" in self.vision_model:
             body["reasoning_effort"] = "none"  # straight to the answer: no long thinking for a food photo
         text = self._post(body)["choices"][0]["message"].get("content") or ""
+        self.vision_label = f"groq:{self.vision_model}"  # the photo was read by the vision model, not the chat model
         return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()

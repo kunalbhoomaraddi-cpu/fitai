@@ -32,9 +32,9 @@ FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and m
 
 ## Highlights
 
-- **Grounded AI coach.** Gemini function calling over 12 backend tools (targets, weight trend, meal plans, workouts, food search). Numbers come from Python, not from the model. Without an API key, a clearly labelled rule-based coach uses the same tools.
+- **Grounded AI coach.** Function calling (Gemini, switching to Groq automatically if Gemini refuses or is down) over 12 backend tools (targets, weight trend, meal plans, workouts, food search). Numbers come from Python, not from the model. Without an API key, a clearly labelled rule-based coach uses the same tools.
 - **Facts first, wording second.** The weekly check-in computes the score, wins and targets in code; the LLM only writes the sentences, with a rules engine as fallback.
-- **Snap your meal.** Photograph a plate and Gemini spots each food and its portion; FitAI's own food database then calculates the calories, so the AI identifies and the code calculates. The photo is never stored.
+- **Snap your meal.** Photograph a plate and the AI (Gemini, or Groq's vision model as a backup) spots each food and its portion; FitAI's own food database then calculates the calories, so the AI identifies and the code calculates. The photo is never stored.
 - **Built for Indian users.** A coach that can reply in Hindi or Kannada, festival and travel breaks that switch to maintenance calories and pause the streak, and about 200 home-style dishes (jolada rotti, girmit, dosa, dal, biryani…) searchable by regional names and common misspellings, logged by household portion: 1 roti, 1 katori, 1 dosa. Dates follow the user's own time zone.
 - **Your data is yours.** A privacy policy written for India's DPDP Act, consent at sign-up, one-click *Export my data* (JSON, CSV and photos) and full account deletion.
 - **Security taken seriously.** Email verification and a one-time code on every login, codes hashed with HMAC and limited to 5 attempts, password changes sign out every other device, per-IP rate limits, API keys hidden from every logged error, and progress photos stripped of GPS and camera data and visible only to their owner.
@@ -109,7 +109,7 @@ The browser never holds an API key. Every AI answer that contains a number is pr
 | Frontend | React 18, TypeScript, Vite 5, Tailwind CSS 3, Recharts, React Router 6 |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, PyJWT, bcrypt, Pillow, httpx |
 | Database | PostgreSQL on Neon (production), SQLite (local development) |
-| AI | Google Gemini REST API with function calling; Groq and a rule-based engine as fallbacks |
+| AI | Google Gemini REST API with function calling; Groq (`gpt-oss-120b`, with a vision model for photos) takes over automatically when Gemini fails, then a rule-based engine |
 | Data | Open Food Facts, wger, free-exercise-db (public domain) |
 | Quality | pytest, Ruff, ESLint, GitHub Actions |
 | Deployment | Render (`render.yaml`), Vercel (`frontend/vercel.json`), Docker Compose |

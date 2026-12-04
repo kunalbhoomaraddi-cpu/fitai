@@ -109,6 +109,10 @@ class FailoverProvider(LLMProvider):
         return self.active.model
 
     @property
+    def vision_label(self) -> str | None:
+        return getattr(self.active, "vision_label", None)
+
+    @property
     def can_see_images(self) -> bool:
         return any(hasattr(p, "generate_json_with_image") for p in self.chain)
 

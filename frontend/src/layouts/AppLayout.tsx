@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Bell, Bot, CalendarCheck, Camera, ChartLine, Dumbbell, LayoutDashboard, LogOut, Menu, Salad, Settings, Trophy, Users, UtensilsCrossed, X, Hand } from 'lucide-react'
+import { Bell, Bot, CalendarCheck, Camera, ChartLine, Dumbbell, LayoutDashboard, LogOut, Menu, Salad, Settings, Timer, Trophy, Users, UtensilsCrossed, X, Hand } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Badge, Logo } from '../components/ui'
@@ -14,6 +14,7 @@ export const NAV = [
   { to: '/coach', label: 'Coach', short: 'Coach', icon: Bot },
   { to: '/diet', label: 'Meal plan', short: 'Meals', icon: Salad },
   { to: '/workouts', label: 'Workouts', short: 'Workouts', icon: Dumbbell },
+  { to: '/timer', label: 'Interval timer', short: 'Timer', icon: Timer },
   { to: '/nutrition', label: 'Food log', short: 'Food', icon: UtensilsCrossed },
   { to: '/progress', label: 'Progress', short: 'Progress', icon: ChartLine },
   { to: '/photos', label: 'Progress photos', short: 'Photos', icon: Camera },

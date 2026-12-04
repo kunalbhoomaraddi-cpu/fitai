@@ -1,6 +1,7 @@
 import copy
 import json
 import logging
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -19,6 +20,7 @@ from app.schemas.plans import (
     RoutineFromSessionIn,
     RoutineIn,
     StartWorkoutIn,
+    TimerLogIn,
     UpdateSessionIn,
     WorkoutPlanIn,
 )
@@ -285,6 +287,19 @@ def update_session(sid: int, body: UpdateSessionIn, user: User = Depends(require
         after = {a["code"] for a in progress_service.evaluate_achievements(db, user) if a["unlocked"]}
         newly_unlocked = sorted(after - unlocked_before)
     return {**_session_out(s), "new_achievements": newly_unlocked}
+
+
+@router.post("/sessions/timer", status_code=201)
+def log_timer(body: TimerLogIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Save a finished interval or yoga timer as a completed workout, so it counts in history, streaks and challenges."""
+    end = utcnow()
+    minutes = max(1, round(body.seconds / 60))
+    s = WorkoutSession(user_id=user.id, plan_id=None, name=body.name.strip()[:60] or "Interval timer",
+                       started_at=end - timedelta(seconds=body.seconds), completed_at=end, duration_minutes=minutes,
+                       exercises=[], status="completed")
+    db.add(s)
+    db.commit()
+    return _session_out(s)
 
 
 @router.get("/sessions")

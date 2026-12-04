@@ -2,6 +2,14 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 4 Dec 2026: interval timer with spoken cues (Batch C)
+
+- **Interval timer** (Workouts, or the menu): Tabata, HIIT 40/20, EMOM 12, a 3-set circuit, a morning yoga flow and a cool-down stretch, plus your own timers (work, rest, rounds, sets, rest between sets, get-ready time, and moves or poses one per line). Your timers are kept on your device.
+- **Spoken cues** using the phone's own voice, free and offline: *Get ready, first: squat jumps*, each move or pose as it starts, *Rest, next: push-ups*, *Halfway*, *Ten seconds*, *Last round* and *Done*. Beeps count down the last 3 seconds, the phone vibrates at each change, and voice and beeps can each be turned off.
+- Big countdown ring (lime for work, blue for rest), pause, skip, back and stop. The screen stays on, the time is kept against the clock so it stays right if the phone slows the page, and it catches up if the phone locks. On small phones the controls always fit on screen.
+- **Save to my workouts** when you finish (a minute or more): it counts in your history, streak, weekly totals and buddy challenges.
+- Tests: 288 backend (2 new) and 86 frontend (8 new), plus a new phone browser test at five screen sizes.
+
 ## 4 Dec 2026: training blocks with deload weeks (Batch C)
 
 - **Training blocks** (Workouts, My plan): run your plan for 4, 6 or 8 weeks, starting today or next Monday. Week 1 is for finding your weights, middle weeks build, the week before a deload is a push week, and the last week (plus week 4 of an 8-week block) is a deload. A bar shows where you are and when the next deload starts.

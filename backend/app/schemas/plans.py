@@ -79,6 +79,14 @@ class UpdateSessionIn(BaseModel):
     status: Literal["in_progress", "completed", "abandoned"] | None = None
 
 
+class TimerLogIn(BaseModel):
+    """A finished interval, HIIT, yoga or stretch timer, saved as a workout."""
+    name: str = Field(min_length=1, max_length=60)
+    seconds: int = Field(ge=60, le=4 * 3600)  # at least a minute of work
+    kind: Literal["intervals", "flow"] = "intervals"
+    rounds: int = Field(default=0, ge=0, le=500)
+
+
 class CustomExerciseIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     muscle: str = Field(max_length=20)

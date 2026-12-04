@@ -1,7 +1,7 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, Link2, NotebookPen, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
+import { Timer as TimerIcon, ArrowLeftRight, Link2, NotebookPen, Bookmark, BookmarkPlus, Calculator, ListChecks, BookmarkCheck, CalendarDays, Check, ChevronDown, Clock, Dumbbell, Flag, History, Info, Pause, Play, Plus, Sparkles, Timer, Trash2, TrendingUp, Trophy, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ProgramCard } from '../../components/workout/ProgramCard'
 import { Badge, Bar, Button, Card, CardHeader, Celebration, Chip, EmptyState, ErrorState, Label, Modal, Notice, PageHeader, Photo, Ring, Segmented, Select, Skeleton, Switch } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
@@ -437,7 +437,8 @@ export default function WorkoutPlanner() {
   return (
     <div>
       <Celebration fire={confetti} />
-      <PageHeader title="Workouts" subtitle={`Planned for ${GOAL_LABEL[profile?.goal ?? 'general_fitness'].toLowerCase()}, your experience and the equipment you have.`} />
+      <PageHeader title="Workouts" subtitle={`Planned for ${GOAL_LABEL[profile?.goal ?? 'general_fitness'].toLowerCase()}, your experience and the equipment you have.`}
+        actions={<Link to="/timer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-ink-900 px-4 text-sm font-medium text-fg-muted transition hover:text-fg sm:min-h-10"><TimerIcon className="h-4 w-4" />Interval timer</Link>} />
       <div role="tablist" aria-label="Workout views" className="-mx-1 mb-6 flex gap-4 overflow-x-auto border-b border-line px-1 sm:gap-6">
         {(['plan', 'routines', 'generate', 'history'] as const).map(t => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={clsx('-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 pb-3 pt-1 text-[14px] font-medium transition-colors sm:text-[15px]', tab === t ? 'border-lime text-fg' : 'border-transparent text-fg-muted hover:text-fg')}>
@@ -569,9 +570,9 @@ export default function WorkoutPlanner() {
                 {history.sessions.map(s => (
                   <div key={s.id} className="flex items-center gap-4 px-3 py-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime/10 text-lime"><Check className="h-4 w-4" /></div>
-                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{s.name}</p><p className="text-xs text-fg-dim">{new Date(s.started_at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}, {s.exercises.filter(e => e.completed).length} of {s.exercises.length} exercises</p></div>
+                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{s.name}</p><p className="text-xs text-fg-dim">{new Date(s.started_at).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}, {s.exercises.length ? `${s.exercises.filter(e => e.completed).length} of ${s.exercises.length} exercises` : 'Interval timer'}</p></div>
                     <span className="flex items-center gap-1 text-sm tabular-nums text-fg-muted"><Clock className="h-3.5 w-3.5" />{s.duration_minutes} min</span>
-                    <button aria-label={`Save ${s.name} as a routine`} title="Save as a routine" disabled={savingRoutine === s.id} onClick={() => saveAsRoutine(s)} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fg-dim hover:bg-white/5 hover:text-lime disabled:opacity-40 sm:h-9 sm:w-9"><BookmarkPlus className="h-4 w-4" /></button>
+                    {s.exercises.length > 0 ? <button aria-label={`Save ${s.name} as a routine`} title="Save as a routine" disabled={savingRoutine === s.id} onClick={() => saveAsRoutine(s)} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-fg-dim hover:bg-white/5 hover:text-lime disabled:opacity-40 sm:h-9 sm:w-9"><BookmarkPlus className="h-4 w-4" /></button> : <span className="w-11 shrink-0 sm:w-9" aria-hidden />}
                   </div>
                 ))}
               </div></Card>

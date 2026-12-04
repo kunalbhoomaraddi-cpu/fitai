@@ -69,6 +69,7 @@ export const workoutApi = {
   save: (id: number) => api.post<WorkoutPlan>(`/workouts/plans/${id}/save`),
   startBlock: (id: number, weeks: 4 | 6 | 8, start: 'today' | 'monday') => api.put<WorkoutPlan>(`/workouts/plans/${id}/program`, { weeks, start }),
   stopBlock: (id: number) => api.del<WorkoutPlan>(`/workouts/plans/${id}/program`),
+  logTimer: (b: { name: string; seconds: number; kind: 'intervals' | 'flow'; rounds: number }) => api.post<WorkoutSession>('/workouts/sessions/timer', b),
   setDays: (id: number, training_days: string[]) => api.patch<WorkoutPlan>(`/workouts/plans/${id}/days`, { training_days }),
   remove: (id: number) => api.del<void>(`/workouts/plans/${id}`),
   start: (plan_id: number | null, day_index: number) => api.post<WorkoutSession>('/workouts/sessions/start', { plan_id, day_index }),

@@ -21,6 +21,7 @@ const ProgressTracker = lazy(() => import('./pages/ProgressTracker/ProgressTrack
 const ProgressPhotos = lazy(() => import('./pages/ProgressPhotos/ProgressPhotos'))
 const Checkins = lazy(() => import('./pages/Checkins/Checkins'))
 const Settings = lazy(() => import('./pages/Settings/Settings'))
+const Timer = lazy(() => import('./pages/Timer/Timer'))
 const Report = lazy(() => import('./pages/Report/Report'))
 const Privacy = lazy(() => import('./pages/Legal/Legal').then(m => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal/Legal').then(m => ({ default: m.Terms })))
@@ -78,6 +79,7 @@ export default function App() {
           <Route path="/coach" element={<Suspense fallback={<PageSkeleton />}><AICoach /></Suspense>} />
           <Route path="/diet" element={<Suspense fallback={<PageSkeleton />}><DietPlanner /></Suspense>} />
           <Route path="/workouts" element={<Suspense fallback={<PageSkeleton />}><WorkoutPlanner /></Suspense>} />
+          <Route path="/timer" element={<Suspense fallback={<PageSkeleton />}><Timer /></Suspense>} />
           <Route path="/nutrition" element={<Suspense fallback={<PageSkeleton />}><NutritionTracker /></Suspense>} />
           <Route path="/progress" element={<Suspense fallback={<PageSkeleton />}><ProgressTracker /></Suspense>} />
           <Route path="/photos" element={<Suspense fallback={<PageSkeleton />}><ProgressPhotos /></Suspense>} />

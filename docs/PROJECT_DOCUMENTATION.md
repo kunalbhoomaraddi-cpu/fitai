@@ -7,7 +7,7 @@
 | **Live app** | https://fitai-app-pink.vercel.app (click **Explore the demo**, no sign-up needed) |
 | **Source code** | https://github.com/kunalbhoomaraddi-cpu/fitai (public) |
 | **Backend API** | https://fitai-api-nmtc.onrender.com/api/health |
-| **Status** | Live in production · 286 automated tests passing on every push |
+| **Status** | Live in production · 288 automated tests passing on every push |
 
 ---
 
@@ -103,7 +103,7 @@ The first version was delivered as a ZIP with a README, an example settings file
 | **Dashboard** | Goal-progress ring, daily AI recommendation, weight, calorie and protein charts, streaks, challenges, achievements |
 | **AI coach** | Persistent conversations, Gemini tool calling over 12 backend tools, structured answer cards, suggested prompts |
 | **Diet planner** | 3–5 meal plans matched to calories, macros, diet type, restrictions and budget; swap foods; regenerate meals; mark meals eaten. Whole-week plans (variety or meal prep) with a prep guide and one week grocery list |
-| **Workout planner** | Push/Pull/Legs, Upper/Lower, Full Body, beginner, muscle-building, fat-loss and custom splits matched to equipment; guided sessions with set tracking and a rest timer; 4, 6 or 8 week training blocks with deload weeks |
+| **Workout planner** | Push/Pull/Legs, Upper/Lower, Full Body, beginner, muscle-building, fat-loss and custom splits matched to equipment; guided sessions with set tracking and a rest timer; 4, 6 or 8 week training blocks with deload weeks; interval, HIIT and yoga timer with spoken cues |
 | **Nutrition tracker** | Open Food Facts search with an offline reference database, custom foods, 14-day history |
 | **Progress tracker** | Weight and body measurements, weekly averages, 4-week regression trend, plateau detection, milestones |
 | **Demo mode** | A clearly labelled 9-week sample account; the coach falls back to a rule-based engine without API keys |
@@ -270,7 +270,7 @@ After the 23 Nov demo, the mentor asked for a better version. The first v2 featu
 
 ```
 fitai/
-├── backend/            FastAPI app + 286 tests
+├── backend/            FastAPI app + 288 tests
 ├── frontend/           React app
 ├── docs/               guides, changelog, screenshots
 ├── scripts/            dev, test, reset and setup helpers
@@ -285,7 +285,7 @@ fitai/
 - `docs/LOCAL_SETUP.md`, `ENVIRONMENT_CONFIGURATION.md`, `PROJECT_ARCHITECTURE.md`, `API_DOCUMENTATION.md`
 - `docs/TESTING_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `IMAGE_CREDITS.md`, `CHANGELOG.md`
 
-**Automated checks (GitHub Actions):** every push runs Ruff, the 286 backend tests on SQLite and again on PostgreSQL 16, then ESLint, 78 Vitest tests, the TypeScript check and a production build. Each run takes about a minute.
+**Automated checks (GitHub Actions):** every push runs Ruff, the 288 backend tests on SQLite and again on PostgreSQL 16, then ESLint, 86 Vitest tests, the TypeScript check and a production build. Each run takes about a minute.
 
 **Commit history (newest first)**
 
@@ -312,8 +312,8 @@ fitai/
 
 | Check | Result |
 |---|---|
-| Backend tests on SQLite | 286 / 286 passed, no warnings |
-| Backend tests on PostgreSQL 16 (same as Neon) | 286 / 286 passed |
+| Backend tests on SQLite | 288 / 288 passed, no warnings |
+| Backend tests on PostgreSQL 16 (same as Neon) | 288 / 288 passed |
 | Ruff (backend) and ESLint (frontend) | No problems |
 | TypeScript check and production build | Passed |
 | Browser tests: login code, forgot password, weekly check-in, progress photos, Indian food, exercise demos, type-DELETE confirmation, landing page, training days | All passed |

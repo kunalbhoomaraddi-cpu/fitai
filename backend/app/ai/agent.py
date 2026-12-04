@@ -52,7 +52,7 @@ def _run(provider: LLMProvider, db: Session, user: User, history: list[tuple[str
 
 def run_coach(db: Session, user: User, history: list[tuple[str, str]], text: str) -> dict:
     notice = None
-    first_error: tuple[str, ProviderError] | None = None
+    errors: list[tuple[str, ProviderError]] = []
     # Each AI service in turn (Gemini, then Groq); the built-in rules only if none can answer.
     for provider in get_providers(user.ai_provider_pref):
         try:
@@ -60,10 +60,12 @@ def run_coach(db: Session, user: User, history: list[tuple[str, str]], text: str
             break
         except ProviderError as e:
             log.warning("AI provider %s failed: %s", provider.name, describe_error(e))
-            first_error = first_error or (provider.name, e)
+            errors.append((provider.name, e))
     else:
-        if first_error:
-            notice = f"{first_error[0].title()} is unavailable right now ({first_error[1]}). Showing a demo response instead."
+        if errors:
+            why = "; ".join(f"{name.title()}: {e}" for name, e in errors)
+            names = " and ".join(name.title() for name, _ in errors)
+            notice = f"{names} {'is' if len(errors) == 1 else 'are'} unavailable right now ({why}). Showing a demo response instead."
         provider = MockProvider()
         reply, cards, tools_used = _run(provider, db, user, history, text)
     if not reply:

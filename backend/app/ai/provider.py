@@ -114,6 +114,7 @@ class FailoverProvider(LLMProvider):
 
     def _each(self, call, members: list[LLMProvider] | None = None):
         last: ProviderError | None = None
+        why: list[str] = []
         for p in members or self.chain:
             try:
                 out = call(p)
@@ -122,6 +123,9 @@ class FailoverProvider(LLMProvider):
             except ProviderError as e:
                 log.warning("AI service %s failed (%s); trying the next one", p.name, e)
                 last = e
+                why.append(f"{p.name.title()}: {e}")
+        if last and len(why) > 1:
+            raise ProviderError("; ".join(why), retryable=last.retryable, status=last.status)
         raise last or ProviderError("No AI service could answer")
 
     def generate_json(self, system: str, prompt: str) -> str:

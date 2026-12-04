@@ -91,7 +91,9 @@ def test_rules_only_when_every_service_fails(client, auth, both_keys, monkeypatc
     monkeypatch.setattr(GroqProvider, "_post", lambda self, body: (_ for _ in ()).throw(ProviderError("Groq error 401")))
     d = client.post("/api/coach/chat", json={"message": "protein?"}, headers=auth).json()
     assert d["is_real_llm"] is False and d["message"]["provider"].startswith("mock")
-    assert "Gemini is unavailable" in d["notice"] and "location" in d["notice"]
+    assert d["notice"].startswith("Gemini and Groq are unavailable") and "location" in d["notice"] and "Groq: Groq error 401" in d["notice"]
+    with pytest.raises(ProviderError, match="Gemini: .*location.*; Groq: Groq error 401"):
+        get_provider().generate_json("s", "p")
 
 
 def test_single_service_is_used_directly(monkeypatch):

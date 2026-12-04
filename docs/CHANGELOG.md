@@ -2,6 +2,13 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 4 Dec 2026: the AI switches to Groq when Gemini refuses
+
+- **Found on the live app:** Gemini had started refusing every request from the API server ("User location is not supported for the API use"). Google blocks some cloud server addresses, including Render's Singapore region. The coach, AI meal plans, workout notes and the dashboard tip quietly fell back to the built-in rules, and meal photos failed.
+- **Fix:** FitAI now tries each AI service in turn: Gemini first, then Groq (free), and the built-in rules only if neither answers. This covers the coach chat, meal plans, workout notes, check-in summaries, the dashboard tip, describing a meal in words, and meal photos (Groq's vision model reads them). Each answer still records which service wrote it.
+- Choosing the built-in rules on purpose still works. Groq's error messages now include Groq's reason.
+- Tests: 296 backend (8 new). Deployment guide: what to do if the coach stops working.
+
 ## 4 Dec 2026: interval timer with spoken cues (Batch C)
 
 - **Interval timer** (Workouts, or the menu): Tabata, HIIT 40/20, EMOM 12, a 3-set circuit, a morning yoga flow and a cool-down stretch, plus your own timers (work, rest, rounds, sets, rest between sets, get-ready time, and moves or poses one per line). Your timers are kept on your device.

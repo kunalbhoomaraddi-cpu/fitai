@@ -56,6 +56,7 @@ run `python3 scripts/gmail_token.py`, then add `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_
    | `DATABASE_URL` | Neon connection string (`postgresql://…?sslmode=require`; FitAI adds the driver itself) |
    | `CORS_ORIGINS` | your Vercel address, plus `http://localhost:5173` for local testing |
    | `GEMINI_API_KEY` | from aistudio.google.com/apikey |
+   | `GROQ_API_KEY` | from console.groq.com/keys (free). Backup AI: used automatically whenever Gemini refuses or is down |
    | `BREVO_API_KEY` | from Brevo |
    | `EMAIL_FROM` | `FitAI <your.verified@gmail.com>` |
 
@@ -83,6 +84,16 @@ Before pushing, run the same checks locally:
 ```bash
 ./scripts/test-all.sh
 ```
+
+## If the AI coach stops working
+
+Open the coach and ask anything. If the answer ends with *"This answer comes from FitAI's built-in rules"*, the
+notice above it names the reason Gemini gave. The common one is **"User location is not supported for the API
+use"**: Google blocks some cloud servers by their address, including Render's Singapore region at times. With
+`GROQ_API_KEY` set, FitAI switches to Groq on its own and the coach, meal plans, notes and meal photos keep
+working. To use Gemini again, run the API in a region Google accepts (Render's Oregon region works): Render can't
+move a service, so create a new one there with the same settings and environment variables, point Vercel's
+`VITE_API_URL` and the keep-awake check at the new address, then suspend the old service.
 
 ## Keep the API awake
 

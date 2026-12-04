@@ -115,7 +115,7 @@ def test_needs_gemini(client, auth, monkeypatch):
     from app.ai.mock import MockProvider
     monkeypatch.setattr(svc, "get_provider", lambda pref=None: MockProvider())
     r = _post(client, auth)
-    assert r.status_code == 503 and "Gemini" in r.json()["detail"]
+    assert r.status_code == 503 and "need the AI" in r.json()["detail"]
 
 
 def test_rejects_non_photos(client, auth, gemini):

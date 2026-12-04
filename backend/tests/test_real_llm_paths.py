@@ -44,7 +44,8 @@ class FakeLLM(LLMProvider):
 @pytest.fixture
 def real_llm(monkeypatch):
     monkeypatch.setattr(prov, "get_provider", lambda pref=None: FakeLLM())
-    for mod in ("app.ai.agent", "app.routers.diet", "app.routers.workouts", "app.routers.progress", "app.routers.dashboard", "app.services.checkin_service"):
+    monkeypatch.setattr("app.ai.agent.get_providers", lambda pref=None: [FakeLLM()])
+    for mod in ("app.routers.diet", "app.routers.workouts", "app.routers.progress", "app.routers.dashboard", "app.services.checkin_service"):
         monkeypatch.setattr(f"{mod}.get_provider", lambda pref=None: FakeLLM())
 
 

@@ -170,8 +170,8 @@ def build_items(raw_items: list) -> list[dict]:
 
 def analyze(raw: bytes, user_id: int, preference: str | None = None, is_demo: bool = False) -> dict:
     provider = get_provider(preference)
-    if provider.name != "gemini":
-        raise HTTPException(503, "Meal photos need the AI (Gemini) to be switched on. You can still search and add foods by hand.")
+    if not (getattr(provider, "can_see_images", False) or hasattr(provider, "generate_json_with_image")):
+        raise HTTPException(503, "Meal photos need the AI to be switched on. You can still search and add foods by hand.")
     image_b64 = _ai_jpeg(raw)
     _check_daily_limit(user_id, is_demo)
     started = time.monotonic()

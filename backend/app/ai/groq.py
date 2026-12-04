@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 
 import httpx
@@ -15,8 +16,8 @@ URL = "https://api.groq.com/openai/v1/chat/completions"
 class GroqProvider(LLMProvider):
     name = "groq"
 
-    def __init__(self, api_key: str, model: str):
-        self.api_key, self.model = api_key, model
+    def __init__(self, api_key: str, model: str, vision_model: str | None = None):
+        self.api_key, self.model, self.vision_model = api_key, model, vision_model
         s = get_settings()
         self.timeout, self.max_retries = s.ai_timeout_seconds, s.ai_max_retries
 
@@ -32,7 +33,11 @@ class GroqProvider(LLMProvider):
                 if r.status_code == 200:
                     return r.json()
                 retryable = r.status_code in (429, 500, 502, 503)
-                last = ProviderError(f"Groq error {r.status_code}", retryable=retryable, status=r.status_code)
+                try:
+                    detail = (r.json().get("error") or {}).get("message") or ""
+                except ValueError:
+                    detail = ""
+                last = ProviderError(f"Groq error {r.status_code}{': ' + detail[:160] if detail else ''}", retryable=retryable, status=r.status_code)
                 if not retryable:
                     raise last
             if attempt < self.max_retries:
@@ -70,3 +75,16 @@ class GroqProvider(LLMProvider):
         data = self._post({"model": self.model, "temperature": 0.7, "response_format": {"type": "json_object"},
                            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]})
         return data["choices"][0]["message"]["content"]
+
+    def generate_json_with_image(self, system: str, prompt: str, image_b64: str, mime: str = "image/jpeg") -> str:
+        """One-shot vision request (a meal photo) with Groq's vision model, returning JSON text."""
+        if not self.vision_model:
+            raise ProviderError("Groq has no vision model set")
+        body = {"model": self.vision_model, "temperature": 0.2, "max_tokens": 2048,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": [{"type": "text", "text": prompt},
+                                                          {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image_b64}"}}]}]}
+        if "qwen" in self.vision_model:
+            body["reasoning_effort"] = "none"  # straight to the answer: no long thinking for a food photo
+        text = self._post(body)["choices"][0]["message"].get("content") or ""
+        return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()

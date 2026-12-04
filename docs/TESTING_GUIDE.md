@@ -15,7 +15,7 @@ backend tests run twice, once on SQLite and once on PostgreSQL 16.
 cd backend && source .venv/bin/activate
 pip install -r requirements-dev.txt     # once: adds ruff
 ruff check .                            # lint
-python -m pytest -q                     # 288 tests
+python -m pytest -q                     # 296 tests
 ```
 
 The tests use a throwaway SQLite file, no external APIs and no LLM keys, so they are deterministic and need no network.
@@ -58,6 +58,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 | `test_week_plan.py` | Week plans: variety (no lunch or dinner two days running), meal prep blocks, cook *today* when the evening before has passed, rest-day targets, vegan protein notes, days and week grocery, privacy and delete; every day within 4% of its calorie target |
 | `test_programs.py` | Training blocks: phases and deload weeks for 4/6/8 weeks, next-Monday start, upcoming and finished; start and end a block; a deload week halves sets and holds the weight, and the week after continues from the pre-deload numbers; quick workouts ignore the block; privacy; demo block |
 | `test_timer_log.py` | Saving a finished timer as a workout: history, stats, and every page that reads workouts still works with a session that has no exercises; input limits; login required |
+| `test_ai_failover.py` | Gemini refusing with the location error: one-shot requests, the coach chat (with tool calls), workout notes and meal photos all switch to Groq; time limits shared between services; the rules only when every service fails; one service used directly; choosing the rules on purpose |
 | `test_batch_a.py` | Repeat foods (no double on the first day, catch-up, deleted days stay deleted, weekdays, pause, stop keeps entries, privacy, simultaneous requests), your own targets (replace calculated, 1,200 kcal floor, back to calculated), rest-day carbs keep the weekly total, set types and RPE kept, warm-ups left out of records and muscle sets, junk dropped, routine supersets, the report |
 | `test_muscles.py` | Muscle map: helper muscles count half, ticked exercises without sets count their planned sets, cardio left off, empty map, recovery windows (72 h / 48 h, half after a light touch), targets by experience, week-by-week history, ranges on lifts and weights |
 | `test_routines.py` | Your own exercises (unique names, also against the library; helpers; equipment by kind), routines (reps tidied, seconds only for timed moves, unknown exercises refused), starting a routine and logging it into lifts and the muscle map, saving a workout as a routine, deleted exercises kept in routines, privacy, export |

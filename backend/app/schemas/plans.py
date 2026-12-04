@@ -18,6 +18,16 @@ class DietPlanIn(BaseModel):
     use_ai: bool = True
 
 
+class WeekPlanIn(BaseModel):
+    style: Literal["variety", "prep"] = "variety"
+    start: Literal["today", "monday"] = "today"
+    diet_preference: Literal["vegetarian", "vegan", "eggetarian", "non_vegetarian", "custom"] | None = None
+    food_restrictions: list[str] | None = None
+    meals_per_day: Literal[3, 4, 5] = 4
+    budget: Literal["low", "medium", "high"] = "medium"
+    food_preferences: str | None = Field(default=None, max_length=300)
+
+
 class RegenerateMealIn(BaseModel):
     slot: int = Field(ge=0, le=10)
 

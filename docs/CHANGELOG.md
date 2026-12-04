@@ -2,6 +2,17 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 4 Dec 2026: week meal plans with meal prep (Batch C)
+
+- **Whole week** (Meal plan): one tap makes seven days of meals, each fitted to that day's own calorie and macro targets, so training and rest days can differ. Day tabs show each day's meals, and each meal can still be swapped, regenerated or marked as eaten.
+- **Two styles:** *Variety* never serves the same lunch or dinner two days running. *Meal prep* uses one lunch and one dinner for days 1-3 and another pair for days 4-7, so you cook twice.
+- **Meal prep guide:** what to cook ahead for each batch and how much (dal, chole, rajma, sambar, chopped vegetables, roti dough and more), which days it covers, and what to make fresh each day. Food-safety notes follow common guidance: cool within an hour, keep closed in the fridge and eat within 3 to 4 days; rice is cooked fresh.
+- **Week grocery list:** one list for all seven days, with the same copy, share and tick-off as the day list.
+- If a day falls short of your protein target (common on vegan weeks), that day says so and suggests a higher-protein swap.
+- Eight new vegetarian lunches and dinners, so a vegetarian week has enough different dishes.
+- The day planner now lands within about 3% of the calorie target for every diet (vegan days could be up to 20% over before).
+- Tests: 280 backend (7 new) and 74 frontend (3 new), plus a new phone browser test.
+
 ## 3 Dec 2026: patterns and buddy challenges (Batch B)
 
 - **Your patterns** (Progress): side-by-side comparisons from your own logs over 4, 8 or 12 weeks, each shown only when both sides have enough days: protein on workout vs rest days, weekend vs weekday calories, calories in weeks your weight went down vs other weeks, your most-missed planned training day, workout size after 7+ hours of sleep (if you track sleep), and how much protein comes at breakfast. Each says *Worth a look*, *Good to know* or *Going well*, with a short tip where it helps. Patterns describe what happened together, not causes. Nothing comes from the AI.

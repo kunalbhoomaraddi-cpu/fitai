@@ -15,7 +15,7 @@ backend tests run twice, once on SQLite and once on PostgreSQL 16.
 cd backend && source .venv/bin/activate
 pip install -r requirements-dev.txt     # once: adds ruff
 ruff check .                            # lint
-python -m pytest -q                     # 273 tests
+python -m pytest -q                     # 280 tests
 ```
 
 The tests use a throwaway SQLite file, no external APIs and no LLM keys, so they are deterministic and need no network.
@@ -55,6 +55,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 | `test_buddies.py` | Invite codes (format, any case, a new code retires the old one), pairing both ways, buddies see only workout days, plan size and streak (no food, weight, photos or email), bad, own and demo codes, at most 5 buddies, sharing off, one nudge a day and marking seen, strangers can't nudge or remove, removing ends it for both, deleting an account removes pairings, export lists buddies, the demo's sample buddy |
 | `test_gap.py` | Fill my gap: every helper food exists, small gaps need nothing, options cover the gap without overdoing it, different foods in each option (whey once at most), diet and allergies (with aliases) respected, low calories left prefers lean foods and says so, readable servings, the endpoint follows today's log |
 | `test_batch_b.py` | Patterns: none without data, weekends, protein on rest days, most-missed training day (and which bar is highlighted), breakfast share, sleep. Challenges: need a buddy, join, score and rank, weekly leaderboard, strangers can't see or join, sharing off hides numbers (but not your own), upcoming, 3-at-once limit, leaving and ending, finished winner, demo sample |
+| `test_week_plan.py` | Week plans: variety (no lunch or dinner two days running), meal prep blocks, cook *today* when the evening before has passed, rest-day targets, vegan protein notes, days and week grocery, privacy and delete; every day within 4% of its calorie target |
 | `test_batch_a.py` | Repeat foods (no double on the first day, catch-up, deleted days stay deleted, weekdays, pause, stop keeps entries, privacy, simultaneous requests), your own targets (replace calculated, 1,200 kcal floor, back to calculated), rest-day carbs keep the weekly total, set types and RPE kept, warm-ups left out of records and muscle sets, junk dropped, routine supersets, the report |
 | `test_muscles.py` | Muscle map: helper muscles count half, ticked exercises without sets count their planned sets, cardio left off, empty map, recovery windows (72 h / 48 h, half after a light touch), targets by experience, week-by-week history, ranges on lifts and weights |
 | `test_routines.py` | Your own exercises (unique names, also against the library; helpers; equipment by kind), routines (reps tidied, seconds only for timed moves, unknown exercises refused), starting a routine and logging it into lifts and the muscle map, saving a workout as a routine, deleted exercises kept in routines, privacy, export |
@@ -70,7 +71,7 @@ TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/fitai_test pytho
 cd frontend
 npm run lint          # ESLint (TypeScript + React hooks rules)
 npm run typecheck     # strict TypeScript
-npm test              # 71 Vitest + Testing Library tests
+npm test              # 74 Vitest + Testing Library tests
 npm run build         # tsc + vite production build
 ```
 
@@ -82,6 +83,7 @@ npm run build         # tsc + vite production build
 | `utils/monitoring.test.ts` | Browser error reports drop users, headers, queries, console output and clicks |
 | `components/ui/Modal.test.tsx` | Sheets are named and take focus, Tab stays inside and focus returns on close, Escape closes only the top sheet |
 | `components/BatchB.test.tsx` | Challenges: standings, *Not sharing*, join, new challenge options, winner; leaderboard; patterns with comparison and tip, and what's still needed when empty |
+| `components/nutrition/WeekPlan.test.tsx` | Week plan: day tabs, training and rest badges, a day's protein note, prep guide and safety text; marking a meal eaten refreshes the week; delete, and the empty state |
 | `components/BatchA.test.tsx` | Targets: calculated shown, own grams with a live kcal total and rest-day %, saved; under 1,200 kcal refused. Repeat foods: repeat on chosen days, list and pause |
 | `pages/Report/Report.test.tsx` | Report lays out weight (with chart), food, training, measurements and the Save as PDF button |
 | `components/workout/Group2.test.tsx` | Muscle map rows (sets, target state, recovery wording, views); routine editor builds a routine from the picker (timed moves start at 30 sec, sets, order) and won't save without a name or exercises |

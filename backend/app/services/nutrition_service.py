@@ -342,13 +342,19 @@ def _pick_template(meal_type: str, diet: str, restrictions: list[str], budget: s
 
 
 def generate_reference_plan(targets: dict, diet: str, restrictions: list[str], meals_per_day: int = 4,
-                            budget: str = "medium", preferences: str = "", seed: int | None = None) -> list[dict]:
+                            budget: str = "medium", preferences: str = "", seed: int | None = None,
+                            avoid: set[str] | None = None, force: dict[str, str] | None = None) -> list[dict]:
+    """`avoid`: dishes to skip if there's another choice (recent days of a week plan).
+    `force`: {meal_type: template_id} to repeat a dish (meal-prep weeks)."""
     rng = random.Random(seed)
     cal = targets["calorie_target"]
     protein_ratio = targets["protein_g"] * 4 / max(cal, 1)
-    meals, used = [], set()
+    meals, used = [], set(avoid or ())
+    by_id = {t["id"]: t for t in MEAL_TEMPLATES}
     for i, (label, meal_type, frac) in enumerate(SLOTS.get(meals_per_day, SLOTS[4])):
-        t = _pick_template(meal_type, diet, restrictions, budget, protein_ratio, used, rng, preferences)
+        forced = by_id.get((force or {}).get(meal_type, ""))
+        t = forced if forced and _template_allowed(forced, diet, restrictions) else \
+            _pick_template(meal_type, diet, restrictions, budget, protein_ratio, used, rng, preferences)
         if t is None:
             continue
         used.add(t["id"])
@@ -400,6 +406,36 @@ def balance_macros(meals: list[dict], targets: dict, rounds: int = 3) -> list[di
                 for it in carbs:
                     new_g = it["grams"] - per / max(_kcal_per_g(it["food_key"]), 0.1)
                     _rescale_item(it, max(it["grams"] * 0.45, new_g))
+            _finalize_meal(m)
+    return _fit_energy(meals, targets)
+
+
+def _fit_energy(meals: list[dict], targets: dict, rounds: int = 3) -> list[dict]:
+    """Last step: if the day is still more than ~3% off its calorie target (adding protein can push it over), scale
+    the carbohydrate portions across the whole day to close the gap. Protein portions are left alone."""
+    goal = targets["calorie_target"]
+    for _ in range(rounds):
+        diff = plan_totals(meals)["calories"] - goal
+        if abs(diff) <= goal * 0.03:
+            break
+        carbs = [it for m in meals for it in m["items"] if it.get("food_key") and ROLE_OF.get(it["food_key"]) == "carb"]
+        carb_kcal = sum(it["calories"] for it in carbs)
+        if carb_kcal <= 0:
+            break
+        ratio = min(1.5, max(0.6, (carb_kcal - diff) / carb_kcal))
+        for it in carbs:
+            _rescale_item(it, it["grams"] * ratio)
+        for m in meals:
+            _finalize_meal(m)
+    # Still off (plant-based days with a high protein target): keep the calories right and let protein fall a little
+    # short. The plan's note says how much protein it reaches.
+    tot = plan_totals(meals)["calories"]
+    if tot and abs(tot - goal) > goal * 0.04:
+        f = min(1.3, max(0.7, goal / tot))
+        for m in meals:
+            for it in m["items"]:
+                if it.get("food_key"):
+                    _rescale_item(it, it["grams"] * f)
             _finalize_meal(m)
     return meals
 

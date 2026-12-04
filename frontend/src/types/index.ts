@@ -204,3 +204,12 @@ export interface ProgressReport {
   fasting: { fasts: number; average_hours: number | null }
   note: string
 }
+
+/** A week of day plans. */
+export interface PrepRow { key: string; name: string; grams: number; days: string[]; dishes: string[]; note: string | null }
+export interface PrepBatch { cook_on: string; cook_day: string; covers: string[]; cook: PrepRow[]; fresh: PrepRow[] }
+export interface WeekPlanDay { date: string; weekday: string; day_type: 'training' | 'rest' | null; plan: DietPlan }
+export interface WeekPlan {
+  id: number; title: string; style: 'variety' | 'prep'; start_on: string; preferences: Record<string, any>; days: WeekPlanDay[]
+  average_calories: number; dishes: number; prep: PrepBatch[]; safety: string; created_at: string | null
+}

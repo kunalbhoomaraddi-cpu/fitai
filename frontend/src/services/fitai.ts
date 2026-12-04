@@ -1,5 +1,5 @@
 import { api, fetchBlobUrl } from './api'
-import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, RepeatFood, MacroPlan, ProgressReport, BuddyChallenge, ChallengeMetric, PatternsResult, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
+import type { AIStatus, Achievement, AdaptiveEstimate, Break, BuddyOverview, FastingOverview, GroceryResult, ProteinGapResult, BreakKind, MealTextResult, SwapOption, WaterDay, WeeklyRecap, Challenge, ChatMessage, CatalogueExercise, DietPlan, ExerciseKind, HealthMeasure, HealthMeasureDetail, MeasurePreset, MeasureRange, MuscleMapData, Routine, TrainingWeek, RepeatFood, MacroPlan, ProgressReport, BuddyChallenge, ChallengeMetric, PatternsResult, WeekPlan, FoodEntry, FoodResult, Lift, MealPhotoResult, MealType, Profile, RecentFood, SavedMeal, User, WorkoutPlan, WorkoutSession } from '../types'
 
 export type Verification = { delivery: 'email' | 'console' | 'failed' | 'none'; error?: string; expires_in_minutes?: number; resend_in_seconds?: number }
 type Token = { access_token: string; user: User; verification?: Verification | null }
@@ -54,6 +54,12 @@ export const dietApi = {
   remove: (id: number) => api.del<void>(`/diet/plans/${id}`),
   regenerateMeal: (id: number, slot: number) => api.post<DietPlan>(`/diet/plans/${id}/regenerate-meal`, { slot }),
   replaceItem: (id: number, slot: number, item_index: number) => api.post<DietPlan>(`/diet/plans/${id}/replace-item`, { slot, item_index }),
+  week: (b: { style: 'variety' | 'prep'; start: 'today' | 'monday'; diet_preference?: string; food_restrictions?: string[]; meals_per_day: number; budget: string; food_preferences?: string | null }) =>
+    api.post<WeekPlan>('/diet/week', b),
+  latestWeek: () => api.get<WeekPlan | null>('/diet/week/latest'),
+  getWeek: (id: number) => api.get<WeekPlan>(`/diet/week/${id}`),
+  weekGrocery: (id: number) => api.get<GroceryResult>(`/diet/week/${id}/grocery`),
+  removeWeek: (id: number) => api.del<void>(`/diet/week/${id}`),
   completeMeal: (id: number, slot: number, completed: boolean) => api.post<DietPlan>(`/diet/plans/${id}/complete-meal`, { slot, completed, log_to_tracker: true }),
 }
 export const workoutApi = {

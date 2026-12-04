@@ -26,6 +26,19 @@ class FoodEntry(TimestampMixin, Base):
     source_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
+class WeekPlan(TimestampMixin, Base):
+    """Seven day plans made together. Each day is an ordinary DietPlan (week_id points here), so swapping foods,
+    redoing meals and marking meals eaten work the same as for a single day."""
+    __tablename__ = "week_plans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(160))
+    style: Mapped[str] = mapped_column(String(10))  # variety | prep
+    start_on: Mapped[date] = mapped_column(Date)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
 class RepeatFood(TimestampMixin, Base):
     """A food logged automatically on chosen weekdays ("chai every morning"). Each day it is added once;
     deleting that day's entry doesn't bring it back."""
@@ -81,3 +94,4 @@ class DietPlan(TimestampMixin, Base):
     generated_by: Mapped[str] = mapped_column(String(100))  # llm:<provider> | reference_engine
     coach_note: Mapped[str | None] = mapped_column(String(2000), nullable=True)
     is_saved: Mapped[bool] = mapped_column(default=False)
+    week_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)  # set when the plan is one day of a week plan

@@ -78,6 +78,9 @@ def run_light_migrations() -> None:
                 conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_buddy_code ON users (buddy_code)"))
                 conn.execute(text("ALTER TABLE users ADD COLUMN buddy_sharing BOOLEAN NOT NULL DEFAULT TRUE"))
     if "fitness_profiles" in insp.get_table_names():
+        if "week_id" not in {c["name"] for c in insp.get_columns("diet_plans")}:  # day plans that belong to a week plan
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE diet_plans ADD COLUMN week_id INTEGER NULL"))
         fp_cols = {c["name"] for c in insp.get_columns("fitness_profiles")}
         if "adaptive_target" not in fp_cols:
             with engine.begin() as conn:  # adaptive calorie target is opt-in: off for everyone at first

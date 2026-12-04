@@ -1,63 +1,21 @@
 import clsx from 'clsx'
 import { GroceryList } from '../../components/nutrition/GroceryList'
-import { BookmarkCheck, Bookmark, Check, ChefHat, ChevronDown, Clock, History, Info, RefreshCw, Repeat2, ShoppingBasket, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { MealCard } from '../../components/nutrition/MealCard'
+import { WeekPlanView } from '../../components/nutrition/WeekPlanView'
+import { BookmarkCheck, Bookmark, ChefHat, Clock, History, Info, ShoppingBasket, Sparkles, Trash2, Wand2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MacroDonut } from '../../components/charts/LazyCharts'
-import { Badge, Button, Card, CardHeader, Chip, EmptyState, ErrorState, Input, Label, MacroRow, Meta, Modal, Notice, PageHeader, Photo, Segmented, Select, Skeleton } from '../../components/ui'
+import { Badge, Button, Card, CardHeader, Chip, EmptyState, ErrorState, Input, Label, MacroRow, Meta, Modal, Notice, PageHeader, Segmented, Select, Skeleton } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
 import { dietApi, profileApi } from '../../services/fitai'
-import type { DietPlan, Meal } from '../../types'
+import type { DietPlan, WeekPlan } from '../../types'
 import { DIET_LABEL, shortDate, planTitle } from '../../utils/format'
 
 const RESTRICTIONS = ['dairy', 'gluten', 'nuts', 'peanuts', 'soy', 'eggs', 'seafood']
-
-function MealCard({ meal, onRegenerate, onSwap, onComplete, busy }: { meal: Meal; onRegenerate: () => void; onSwap: (i: number) => void; onComplete: () => void; busy: string | null }) {
-  const [openSteps, setOpenSteps] = useState(false)
-  const t = meal.totals
-  return (
-    <Card hover className={clsx('group overflow-hidden', meal.completed && 'border-lime/40')}>
-      <div className="grid sm:grid-cols-[220px_1fr]">
-        <div className="relative">
-          <Photo name={meal.image} fallback={`${meal.meal_type}-generic`} alt={meal.name} className="h-44 sm:h-full" overlay />
-          <div className="absolute left-3 top-3 flex gap-1.5"><Badge tone="neutral" className="!bg-ink-950/80">{meal.label}</Badge></div>
-          {meal.completed && <div className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-lime text-ink-950"><Check className="h-4 w-4" /></div>}
-          <div className="score absolute bottom-3 left-3 text-[34px]">{t.calories}<span className="ml-1 font-sans text-xs font-medium tracking-normal text-fg-muted">kcal</span></div>
-        </div>
-        <div className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="text-[17px] font-semibold leading-snug">{meal.name}</h3>
-            <Badge tone={meal.nutrition_source === 'ai_estimate' ? 'amber' : 'moss'}>{meal.nutrition_source === 'ai_estimate' ? 'AI estimate' : 'From food database'}</Badge>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-md bg-lime/10 px-2 py-0.5 text-lime">P {t.protein_g} g</span>
-            <span className="rounded-md bg-sky/10 px-2 py-0.5 text-sky">C {t.carbs_g} g</span>
-            <span className="rounded-md bg-amber/10 px-2 py-0.5 text-amber">F {t.fat_g} g</span>
-          </div>
-          <div className="mt-4 divide-y divide-line-soft rounded-xl border border-line-soft">
-            {meal.items.map((it, i) => (
-              <div key={i} className="flex items-center gap-2 py-2 pl-3 pr-1 text-sm sm:gap-3 sm:px-3 sm:text-[13px]">
-                <div className="min-w-0 flex-1"><p className="line-clamp-2 leading-snug text-fg sm:truncate">{it.name}</p><Meta className="text-xs text-fg-dim sm:text-[11.5px]" items={[`${it.grams} g`, `${it.calories} kcal`, `P ${it.protein_g}`, `C ${it.carbs_g}`, `F ${it.fat_g}`]} /></div>
-                {it.food_key && <button onClick={() => onSwap(i)} disabled={!!busy} title="Replace this food" aria-label={`Replace ${it.name}`}
-                  className="flex min-h-10 shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-fg-muted transition hover:bg-white/5 hover:text-lime disabled:opacity-40 sm:min-h-0 sm:px-2 sm:text-[11px]">
-                  {busy === `swap${meal.slot}-${i}` ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Repeat2 className="h-3 w-3" />}Swap</button>}
-              </div>
-            ))}
-          </div>
-          <button onClick={() => setOpenSteps(o => !o)} aria-expanded={openSteps} className="mt-1 flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-fg-muted hover:text-fg sm:mt-3 sm:min-h-0 sm:text-xs">
-            <ChefHat className="h-3.5 w-3.5" />Preparation<ChevronDown className={clsx('h-3.5 w-3.5 transition', openSteps && 'rotate-180')} />
-          </button>
-          {openSteps && <p className="mt-2 animate-fade-in text-[13px] leading-relaxed text-fg-muted">{meal.instructions}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button size="sm" variant={meal.completed ? 'secondary' : 'primary'} onClick={onComplete} loading={busy === `done${meal.slot}`} icon={<Check className="h-3.5 w-3.5" />}>{meal.completed ? 'Eaten (undo)' : 'Mark as eaten'}</Button>
-            <Button size="sm" variant="ghost" onClick={onRegenerate} loading={busy === `regen${meal.slot}`} icon={<RefreshCw className="h-3.5 w-3.5" />}>Regenerate</Button>
-          </div>
-        </div>
-      </div>
-    </Card>
-  )
-}
+const MODE_KEY = 'fitai.planMode'
+const savedMode = (): 'day' | 'week' => { try { return localStorage.getItem(MODE_KEY) === 'week' ? 'week' : 'day' } catch { return 'day' } }
 
 export default function DietPlanner() {
   const { profile } = useAuth()
@@ -71,6 +29,12 @@ export default function DietPlanner() {
   const [plans, setPlans] = useState<DietPlan[]>([])
   const [form, setForm] = useState({ calories: '', protein: '', carbs: '', fat: '', diet: profile?.diet_preference ?? 'vegetarian', restrictions: profile?.food_restrictions ?? [], meals: 4 as 3 | 4 | 5, budget: 'medium' as 'low' | 'medium' | 'high', prefs: '', useAi: true })
 
+  const [mode, setModeState] = useState<'day' | 'week'>(savedMode)
+  const setMode = (m: 'day' | 'week') => { setModeState(m); try { localStorage.setItem(MODE_KEY, m) } catch { /* storage blocked */ } }
+  const latestWeek = useAsync(() => dietApi.latestWeek(), [])
+  const [week, setWeek] = useState<WeekPlan | null>(null)
+  const [weekForm, setWeekForm] = useState({ style: 'variety' as 'variety' | 'prep', start: 'today' as 'today' | 'monday' })
+  useEffect(() => { if (latestWeek.data !== undefined) setWeek(latestWeek.data) }, [latestWeek.data])
   useEffect(() => { if (latest.data !== undefined) setPlan(latest.data) }, [latest.data])
   useEffect(() => {
     const t = targets.data
@@ -86,6 +50,14 @@ export default function DietPlanner() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) { toast('error', 'Generation failed', (e as Error).message) } finally { setBusy(null) }
   }
+  const makeWeek = async () => {
+    setBusy('week')
+    try {
+      const w = await dietApi.week({ style: weekForm.style, start: weekForm.start, diet_preference: form.diet, food_restrictions: form.restrictions, meals_per_day: form.meals, budget: form.budget, food_preferences: form.prefs || null })
+      setWeek(w); toast('success', 'Week plan ready', `${w.days.length} days, about ${w.average_calories} kcal a day`)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (e) { toast('error', 'Could not make the week', (e as Error).message) } finally { setBusy(null) }
+  }
   const act = async (key: string, fn: () => Promise<DietPlan>, ok?: string) => {
     setBusy(key)
     try { setPlan(await fn()); if (ok) toast('success', ok) } catch (e) { toast('error', 'Action failed', (e as Error).message) } finally { setBusy(null) }
@@ -98,15 +70,22 @@ export default function DietPlanner() {
 
   return (
     <div>
-      <PageHeader title="Meal plan" subtitle="A day of meals that fits your calories, protein, diet and budget. Each food shows whether its numbers come from our food database or an AI estimate."
-        actions={<Button variant="secondary" onClick={openHistory} icon={<History className="h-4 w-4" />}>Previous plans</Button>} />
+      <PageHeader title="Meal plan" subtitle={mode === 'day' ? 'A day of meals that fits your calories, protein, diet and budget. Each food shows whether its numbers come from our food database or an AI estimate.' : 'Seven days of meals, each fitted to that day\'s targets, with a meal prep guide and one grocery list for the week.'}
+        actions={mode === 'day' ? <Button variant="secondary" onClick={openHistory} icon={<History className="h-4 w-4" />}>Previous plans</Button> : undefined} />
+      <div className="mb-5"><Segmented options={[['day', 'One day'], ['week', 'Whole week']] as const} value={mode} onChange={setMode} /></div>
       {plan && groceryOpen && <GroceryList open onClose={() => setGroceryOpen(false)} planId={plan.id} />}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[340px_1fr]">
-        <Card id="plan-settings" className={clsx('h-fit xl:sticky xl:top-24', plan && 'order-last xl:order-none')}>
+        <Card id="plan-settings" className={clsx('h-fit xl:sticky xl:top-24', (mode === 'day' ? plan : week) && 'order-last xl:order-none')}>
           <CardHeader title="Plan settings" subtitle="Prefilled from your profile" icon={<Wand2 className="h-4 w-4" />} />
           <div className="space-y-4 p-5">
-            {targets.loading ? <Skeleton className="h-24" /> : (
+            {mode === 'week' ? (<>
+              <div><Label>Style</Label><Segmented size="sm" options={[['variety', 'Variety'], ['prep', 'Meal prep']] as const} value={weekForm.style} onChange={v => setWeekForm({ ...weekForm, style: v })} />
+                <p className="mt-1.5 text-xs leading-relaxed text-fg-dim">{weekForm.style === 'prep' ? 'The same lunch and dinner for days 1 to 3 and days 4 to 7, so you cook twice.' : 'A different menu each day, no dish two days running.'}</p></div>
+              <div><Label>Start</Label><Segmented size="sm" options={[['today', 'Today'], ['monday', 'Next Monday']] as const} value={weekForm.start} onChange={v => setWeekForm({ ...weekForm, start: v })} /></div>
+              <div><Label>Meals a day</Label><Segmented size="sm" options={[[3, '3'], [4, '4'], [5, '5']] as const} value={form.meals} onChange={v => setForm({ ...form, meals: v })} /></div>
+              <p className="text-xs leading-relaxed text-fg-dim">Each day uses that day's calorie and macro targets, so training and rest days can differ.</p>
+            </>) : targets.loading ? <Skeleton className="h-24" /> : (
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2"><Label htmlFor="cal">Daily calories</Label><Input id="cal" type="number" value={form.calories} onChange={e => setForm({ ...form, calories: e.target.value })} suffix="kcal" /></div>
                 <div><Label htmlFor="p">Protein</Label><Input id="p" type="number" value={form.protein} onChange={e => setForm({ ...form, protein: e.target.value })} suffix="g" /></div>
@@ -120,17 +99,20 @@ export default function DietPlanner() {
             <div><Label>Restrictions</Label><div className="flex flex-wrap gap-1.5">{RESTRICTIONS.map(r => <Chip key={r} active={form.restrictions.includes(r)} onClick={() => setForm({ ...form, restrictions: form.restrictions.includes(r) ? form.restrictions.filter(x => x !== r) : [...form.restrictions, r] })}>{r}</Chip>)}</div></div>
             <div><Label>Budget</Label><Segmented size="sm" options={[['low', 'Budget'], ['medium', 'Moderate'], ['high', 'Premium']] as const} value={form.budget} onChange={v => setForm({ ...form, budget: v })} /></div>
             <div><Label htmlFor="pref" hint="Optional">Food preferences</Label><Input id="pref" placeholder="e.g. South Indian, paneer, quick meals" value={form.prefs} onChange={e => setForm({ ...form, prefs: e.target.value })} /></div>
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line bg-ink-900 px-3.5 py-3">
+            {mode === 'day' && <><label className="flex cursor-pointer items-center justify-between rounded-xl border border-line bg-ink-900 px-3.5 py-3">
               <span className="flex items-center gap-2 text-sm"><Sparkles className="h-4 w-4 text-lime" />Let the AI write the menu</span>
               <input type="checkbox" checked={form.useAi} onChange={e => setForm({ ...form, useAi: e.target.checked })} className="h-4 w-4 accent-lime" />
             </label>
-            <p className="text-xs leading-relaxed text-fg-dim">On: the AI writes the menu and estimates its values. Off: FitAI builds it from its food database.</p>
-            <Button full size="lg" onClick={generate} loading={busy === 'gen'} icon={<Sparkles className="h-4 w-4" />}>{plan ? 'Generate new plan' : 'Generate diet plan'}</Button>
+            <p className="text-xs leading-relaxed text-fg-dim">On: the AI writes the menu and estimates its values. Off: FitAI builds it from its food database.</p></>}
+            {mode === 'week' ? <Button full size="lg" onClick={makeWeek} loading={busy === 'week'} icon={<Sparkles className="h-4 w-4" />}>{week ? 'Make a new week' : 'Make my week'}</Button> :
+            <Button full size="lg" onClick={generate} loading={busy === 'gen'} icon={<Sparkles className="h-4 w-4" />}>{plan ? 'Generate new plan' : 'Generate diet plan'}</Button>}
           </div>
         </Card>
 
         <div className="min-w-0 space-y-5">
-          {latest.loading ? <><Skeleton className="h-48" /><Skeleton className="h-56" /><Skeleton className="h-56" /></> :
+          {mode === 'week' ? (latestWeek.loading ? <><Skeleton className="h-40" /><Skeleton className="h-56" /></> : latestWeek.error ? <ErrorState message={latestWeek.error} onRetry={() => latestWeek.reload()} /> :
+            <WeekPlanView week={week} onChange={setWeek} onMake={makeWeek} making={busy === 'week'} />) :
+          latest.loading ? <><Skeleton className="h-48" /><Skeleton className="h-56" /><Skeleton className="h-56" /></> :
             latest.error ? <ErrorState message={latest.error} onRetry={() => latest.reload()} /> :
               !plan ? <EmptyState icon={<ChefHat className="h-5 w-5" />} title="No meal plan yet" art="diet-hero" text="Adjust your settings and generate a plan tailored to your targets." action={<Button onClick={generate} loading={busy === 'gen'} icon={<Sparkles className="h-4 w-4" />}>Generate my first plan</Button>} /> : (<>
                 {plan.notice && <Notice tone={plan.notice.startsWith('Demo') ? 'demo' : 'warn'} icon={<Info className="h-4 w-4" />}>{plan.notice}</Notice>}

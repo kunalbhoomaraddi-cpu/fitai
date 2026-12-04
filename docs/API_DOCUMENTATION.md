@@ -58,7 +58,11 @@ Authentication: `Authorization: Bearer <access_token>` from `/auth/register`, `/
 | POST | `/diet/plans/{id}/regenerate-meal` | `{slot}` |
 | POST | `/diet/plans/{id}/replace-item` | `{slot, item_index}`: swaps a food for an equivalent with the same role and similar calories |
 | POST | `/diet/plans/{id}/complete-meal` | `{slot, completed, log_to_tracker}`. Logs to or removes from the nutrition tracker |
-| DELETE | `/diet/plans/{id}` | Delete |
+| DELETE | `/diet/plans/{id}` | Delete (409 for a day that belongs to a week plan: delete the week instead) |
+| POST | `/diet/week` | `{style: variety\|prep, start: today\|monday, diet_preference?, food_restrictions?, meals_per_day, budget, food_preferences?}`. Seven day plans, each fitted to that day's targets (rest-day carb cycling applies). *Variety* never repeats a lunch or dinner two days running; *prep* uses one lunch and one dinner for days 1-3 and another for days 4-7. Built from the food database |
+| GET | `/diet/week/latest`, `/diet/week/{id}` | `{id, title, style, start_on, days[{date, weekday, day_type, plan}], average_calories, dishes, prep[{cook_on, cook_day, covers, cook[{key, name, grams, days, dishes, note}], fresh[...]}], safety}`. Each `plan` is a normal day plan, so the `/diet/plans/{id}/...` actions work on it. Week days don't appear in `/diet/plans` |
+| GET | `/diet/week/{id}/grocery` | One grocery list for all seven days (`days: 7`) |
+| DELETE | `/diet/week/{id}` | Delete the week and its days |
 
 ## Workouts
 | Method | Path | Description |

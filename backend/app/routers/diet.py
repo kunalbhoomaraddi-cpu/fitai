@@ -11,9 +11,10 @@ from app.ai.prompts import meal_plan_prompt
 from app.ai.provider import ProviderError, get_provider, quick
 from app.database import get_db
 from app.models import DietPlan, FoodEntry, User
-from app.schemas.plans import DietPlanIn, MealCompleteIn, RegenerateMealIn, ReplaceItemIn
+from app.schemas.plans import DietPlanIn, MealCompleteIn, RegenerateMealIn, ReplaceItemIn, WeekPlanIn
 from app.services import fitness_service, grocery_service
 from app.services import nutrition_service as ns
+from app.services import week_plan_service as wsvc
 from app.services.auth_service import require_profile
 from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
@@ -83,9 +84,49 @@ def generate(body: DietPlanIn, user: User = Depends(ai_rate_limit), db: Session 
     return {**_out(plan), "notice": notice}
 
 
+# ---------- week plans ----------
+
+def _wcall(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except wsvc.WeekError as e:
+        raise HTTPException(e.status, e.message) from None
+
+
+@router.post("/week", status_code=201)
+def week_generate(body: WeekPlanIn, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """Seven day plans at once, each for that day's targets. `style`: variety (different dishes) or prep
+    (the same lunch and dinner for days 1-3 and for days 4-7, to cook in two batches)."""
+    w = _wcall(wsvc.generate, db, user, body.style, body.start, body.meals_per_day, body.budget, body.food_preferences or "",
+               body.diet_preference, body.food_restrictions)
+    return wsvc.out(db, w)
+
+
+@router.get("/week/latest")
+def week_latest(user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    w = wsvc.latest(db, user)
+    return wsvc.out(db, w) if w else None
+
+
+@router.get("/week/{wid}")
+def week_get(wid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    return wsvc.out(db, _wcall(wsvc.own, db, user, wid))
+
+
+@router.get("/week/{wid}/grocery")
+def week_grocery(wid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    """One shopping list for the whole week."""
+    return wsvc.grocery(db, _wcall(wsvc.own, db, user, wid))
+
+
+@router.delete("/week/{wid}", status_code=204)
+def week_delete(wid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
+    _wcall(wsvc.delete, db, user, wid)
+
+
 @router.get("/plans")
 def list_plans(saved_only: bool = False, user: User = Depends(require_profile), db: Session = Depends(get_db)):
-    q = select(DietPlan).where(DietPlan.user_id == user.id)
+    q = select(DietPlan).where(DietPlan.user_id == user.id, DietPlan.week_id.is_(None))
     if saved_only:
         q = q.where(DietPlan.is_saved.is_(True))
     return [_out(p) for p in db.scalars(q.order_by(DietPlan.id.desc()).limit(30))]
@@ -93,7 +134,7 @@ def list_plans(saved_only: bool = False, user: User = Depends(require_profile), 
 
 @router.get("/plans/latest")
 def latest(user: User = Depends(require_profile), db: Session = Depends(get_db)):
-    p = db.scalar(select(DietPlan).where(DietPlan.user_id == user.id).order_by(DietPlan.id.desc()))
+    p = db.scalar(select(DietPlan).where(DietPlan.user_id == user.id, DietPlan.week_id.is_(None)).order_by(DietPlan.id.desc()))
     return _out(p) if p else None
 
 
@@ -120,7 +161,10 @@ def save_plan(pid: int, user: User = Depends(require_profile), db: Session = Dep
 
 @router.delete("/plans/{pid}", status_code=204)
 def delete_plan(pid: int, user: User = Depends(require_profile), db: Session = Depends(get_db)):
-    db.delete(_own(db, user, pid))
+    p = _own(db, user, pid)
+    if p.week_id:
+        raise HTTPException(409, "This day is part of a week plan. Delete the week instead.")
+    db.delete(p)
     db.commit()
 
 

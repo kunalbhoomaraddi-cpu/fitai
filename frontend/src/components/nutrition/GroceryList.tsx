@@ -8,7 +8,7 @@ import { dietApi } from '../../services/fitai'
 import type { GroceryResult } from '../../types'
 
 const DAYS = [[1, '1 day'], [3, '3 days'], [7, '1 week']] as const
-const key = (planId: number, days: number) => `fitai.grocery.${planId}.${days}`
+const key = (planId: number, days: number) => `fitai.grocery.${planId}.${days}`  // week lists use a negative id
 
 /** The list as plain text, for WhatsApp or notes. Ticked items are left out. */
 export function groceryText(g: GroceryResult, ticked: Set<string> = new Set()) {
@@ -27,15 +27,16 @@ function loadTicked(planId: number, days: number): Set<string> {
 }
 
 /** What to buy for the meal plan, with things to tick off in the shop (remembered on this device). */
-export function GroceryList({ open, onClose, planId }: { open: boolean; onClose: () => void; planId: number }) {
+export function GroceryList({ open, onClose, planId, weekId }: { open: boolean; onClose: () => void; planId?: number; weekId?: number }) {
   const toast = useToast()
   const [days, setDays] = useState<1 | 3 | 7>(7)
-  const q = useAsync(() => dietApi.grocery(planId, days), [planId, days])
-  const [ticked, setTicked] = useState<Set<string>>(() => loadTicked(planId, days))
-  useEffect(() => { setTicked(loadTicked(planId, days)) }, [planId, days])
+  const id = weekId != null ? -weekId : planId ?? 0  // where ticks are remembered
+  const q = useAsync(() => (weekId != null ? dietApi.weekGrocery(weekId) : dietApi.grocery(planId ?? 0, days)), [planId, weekId, days])
+  const [ticked, setTicked] = useState<Set<string>>(() => loadTicked(id, days))
+  useEffect(() => { setTicked(loadTicked(id, days)) }, [id, days])
   const toggle = (name: string) => setTicked(t => {
     const n = new Set(t); if (n.has(name)) n.delete(name); else n.add(name)
-    try { localStorage.setItem(key(planId, days), JSON.stringify([...n])) } catch { /* storage blocked */ }
+    try { localStorage.setItem(key(id, days), JSON.stringify([...n])) } catch { /* storage blocked */ }
     return n
   })
   const g = q.data
@@ -58,7 +59,7 @@ export function GroceryList({ open, onClose, planId }: { open: boolean; onClose:
       </> : undefined}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Segmented size="sm" options={DAYS} value={days} onChange={setDays} />
+          {weekId == null ? <Segmented size="sm" options={DAYS} value={days} onChange={setDays} /> : <p className="text-sm text-fg-muted">Everything for all seven days of the week plan.</p>}
           {g && total > 0 && <p className="text-xs text-fg-dim">{ticked.size ? `${[...ticked].filter(n => g.groups.some(gr => gr.items.some(i => i.name === n))).length} of ${total} in the basket` : `${total} items`}</p>}
         </div>
         {q.error ? <ErrorState message={q.error} onRetry={() => q.reload()} /> : !g ? <Skeleton className="h-64" /> : (

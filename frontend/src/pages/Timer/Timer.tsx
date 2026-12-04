@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Check, ChevronLeft, ChevronRight, Pause, Pencil, Play, Plus, RotateCcw, Square, Trash2, Volume2, VolumeX } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, CardHeader, Input, Label, Modal, PageHeader, Ring, Segmented, Switch } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 import { workoutApi } from '../../services/fitai'
@@ -50,9 +50,25 @@ function Runner({ setup, onExit }: { setup: TimerSetup; onExit: () => void }) {
   const [saving, setSaving] = useState(false)
   const lastCue = useRef<string>('')
   // fit ring and controls on short phone screens without scrolling mid-workout
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
-  const ring = vh >= 760 ? 230 : vh >= 700 ? 196 : vh >= 620 ? 164 : 128
-  const tight = vh < 620
+  // Fit the ring to the space actually free on this screen (browser bars, banners and the bottom menu all take
+  // some), so pause and skip are never under the menu mid-workout.
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState({ ring: 230, tight: false })
+  const { ring, tight } = fit
+  useLayoutEffect(() => {
+    // Everything in the card except the ring is about 359 px tall (308 px in the compact layout).
+    const measure = () => {
+      const card = cardRef.current
+      if (!card) return
+      const navTop = Math.min(window.innerHeight, ...[...document.querySelectorAll('nav')].map(n => n.getBoundingClientRect()).filter(r => r.height && r.top > window.innerHeight / 2).map(r => r.top))
+      const avail = navTop - Math.max(0, card.getBoundingClientRect().top) - 12
+      const roomy = avail - 359
+      setFit(roomy >= 170 ? { ring: Math.min(230, roomy), tight: false } : { ring: Math.max(104, Math.min(170, avail - 308)), tight: true })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [run.done])
   useWakeLock(!run.done && run.pausedLeft == null)
 
   const seg = segs[Math.min(run.i, segs.length - 1)]
@@ -138,7 +154,7 @@ function Runner({ setup, onExit }: { setup: TimerSetup; onExit: () => void }) {
   const paused = run.pausedLeft != null
   const ctl = clsx(tight ? 'h-12 w-12' : 'h-14 w-14', 'flex items-center justify-center rounded-2xl border border-line bg-ink-900 text-fg-muted transition hover:text-fg disabled:opacity-30')
   return (
-    <Card className={clsx('overflow-hidden', seg.kind === 'work' ? 'border-lime/40' : seg.kind === 'rest' ? 'border-sky/40' : '')}>
+    <div ref={cardRef}><Card className={clsx('overflow-hidden', seg.kind === 'work' ? 'border-lime/40' : seg.kind === 'rest' ? 'border-sky/40' : '')}>
       <div className={clsx('flex items-center justify-between gap-2 border-b border-line-soft px-4', tight ? 'py-1' : 'py-3')}>
         <p className="min-w-0 truncate text-sm font-medium">{setup.name}</p>
         <div className="flex items-center gap-1">
@@ -163,7 +179,7 @@ function Runner({ setup, onExit }: { setup: TimerSetup; onExit: () => void }) {
         </div>
         <Button variant="ghost" size="sm" className="mt-2" onClick={stop} icon={<Square className="h-3.5 w-3.5" />}>Stop</Button>
       </div>
-    </Card>
+    </Card></div>
   )
 }
 

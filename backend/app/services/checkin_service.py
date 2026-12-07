@@ -14,6 +14,7 @@ from app.ai.prompts import GOAL_LABEL, SAFETY_RULES
 from app.ai.provider import ProviderError, get_provider, quick
 from app.models import FoodEntry, User, UserAchievement, WeeklyCheckin
 from app.services import fitness_service, progress_service
+from app.utils import units as U
 from app.utils.clock import local_date, local_today
 
 log = logging.getLogger("fitai.checkins")
@@ -76,7 +77,7 @@ def compute_facts(db: Session, user: User, today: date | None = None) -> dict:
     score = round(40 * min(w_done / planned, 1) + 30 * min(days_logged / 5, 1) + 30 * min(protein_days / 4, 1))
     return {
         "period": {"start": start.isoformat(), "end": today.isoformat()},
-        "goal": p.goal, "goal_label": GOAL_LABEL.get(p.goal, p.goal),
+        "goal": p.goal, "goal_label": GOAL_LABEL.get(p.goal, p.goal), "units": p.unit_system,
         "workouts": {"done": w_done, "planned": planned, "minutes": w_minutes,
                      "names": [s.name for s in sessions][:7]},
         "nutrition": {"days_logged": days_logged, "avg_calories": avg_cal, "calorie_target": cal_t,
@@ -89,10 +90,10 @@ def compute_facts(db: Session, user: User, today: date | None = None) -> dict:
     }
 
 
-def _trend_word(goal: str, change: float) -> str:
+def _trend_word(goal: str, change: float, units: str | None = None) -> str:
     if abs(change) < 0.1:
         return "held steady"
-    return f"{'dropped' if change < 0 else 'rose'} {abs(change):.1f} kg"
+    return f"{'dropped' if change < 0 else 'rose'} {U.weight(abs(change), units)}"
 
 
 def rule_summary(f: dict) -> dict:
@@ -110,7 +111,7 @@ def rule_summary(f: dict) -> dict:
         good = (f["goal"] in ("weight_loss", "recomposition") and wt["change_kg"] <= 0) or \
                (f["goal"] == "muscle_gain" and wt["change_kg"] >= 0) or abs(wt["change_kg"]) < 0.3
         if good:
-            wins.append(f"Weekly average weight {_trend_word(f['goal'], wt['change_kg'])} — moving the right way.")
+            wins.append(f"Weekly average weight {_trend_word(f['goal'], wt['change_kg'], f.get('units'))} — moving the right way.")
     for a in f["achievements"]:
         wins.append(f"Unlocked: {a}.")
 
@@ -126,7 +127,7 @@ def rule_summary(f: dict) -> dict:
     if wt["weigh_ins"] < 3:
         focus.append("Weigh-ins: step on the scale 3 mornings a week so the weekly average is reliable.")
     if wt["losing_too_fast"]:
-        focus.append(f"Pace: your average dropped {abs(wt['change_kg']):.1f} kg in a week, which is faster than ~1% of body "
+        focus.append(f"Pace: your average dropped {U.weight(abs(wt['change_kg']), f.get('units'))} in a week, which is faster than ~1% of body "
                      "weight. Make sure you're eating enough — fast loss tends to cost muscle and energy.")
 
     nxt.append(f"Complete {w['planned']} workouts")
@@ -158,6 +159,7 @@ Facts for the last 7 days (computed by the app — treat as ground truth):
 {json.dumps(f, default=str)}
 Return JSON: {{"headline": str (max 12 words), "wins": [2–4 short sentences], "focus": [1–3 short sentences, each with one concrete action],
 "next_week": [3–4 short measurable targets, e.g. "Complete 4 workouts"]}}.
+Weights in the facts are in kg; {"write weights in pounds (1 kg = 2.2 lb)" if f.get("units") == "imperial" else "write weights in kg"}.
 If losing_too_fast is true, one focus item must gently address eating enough. If a section has nothing positive, be encouraging without exaggerating."""
     try:
         data = json.loads(provider.generate_json(system, prompt))

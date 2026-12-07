@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.models import FoodEntry, User, UserAchievement, WeightRecord, WorkoutSession
 from app.models._mixins import utcnow
 from app.services import fitness_service
+from app.utils import units as U
 from app.utils.clock import local_date, local_today
 
 ACHIEVEMENTS = [
@@ -203,7 +204,9 @@ def evaluate_achievements(db: Session, user: User) -> list[dict]:
         new.append(code)
     if new:
         db.commit()
-    return [{**a, "unlocked": a["code"] in have,
+    lb = user.profile and user.profile.unit_system == "imperial"
+    return [{**a, **({"description": "Your logged weight is 1 kg (2.2 lb) below your starting weight."} if lb and a["code"] == "first_kg" else {}),
+             "unlocked": a["code"] in have,
              "unlocked_at": have[a["code"]].unlocked_at.isoformat() + "Z" if a["code"] in have else None,
              "seen": have[a["code"]].seen if a["code"] in have else True} for a in ACHIEVEMENTS]
 
@@ -241,6 +244,7 @@ def full_analysis(db: Session, user: User) -> dict:
     ws = workout_stats(db, user.id)
     nc = nutrition_consistency(db, user, 14)
     p = user.profile
+    un = p.unit_system
     insights = []
     if w["data_points"] < 3:
         insights.append({"type": "info", "title": "Not enough weigh-ins yet",
@@ -250,18 +254,18 @@ def full_analysis(db: Session, user: User) -> dict:
         if t is not None:
             dir_ = "down" if t < -0.05 else "up" if t > 0.05 else "flat"
             insights.append({"type": "trend", "title": f"Weight trend: {dir_}",
-                             "text": f"Your 4-week trend is {t:+.2f} kg/week based on {w['data_points']} weigh-ins. "
+                             "text": f"Your 4-week trend is {U.weight(t, un, 2, signed=True)} a week based on {w['data_points']} weigh-ins. "
                                      "Short-term changes include water and glycogen, so they don't necessarily reflect fat change."})
         if w["plateau"]:
             insights.append({"type": "warning", "title": "Possible plateau",
-                             "text": "Your last three weekly averages are within 0.3 kg. Review logging accuracy, daily steps and sleep before reducing calories; plateaus of 2–3 weeks are common."})
+                             "text": f"Your last three weekly averages are within {U.weight(0.3, un)}. Review logging accuracy, daily steps and sleep before reducing calories; plateaus of 2–3 weeks are common."})
     insights.append({"type": "workout", "title": "Training consistency",
                      "text": f"{ws['this_week']} {'workout' if ws['this_week'] == 1 else 'workouts'} this week against a plan of {p.workout_days_per_week}. Current streak: {ws['streak']}."})
     insights.append({"type": "nutrition", "title": "Nutrition consistency",
                      "text": f"Food logged on {nc['days_logged']} of the last 14 days. Average intake on logged days: "
                              f"{nc['avg_calories']} kcal and {nc['avg_protein_g']} g protein (targets {nc['calorie_target']} kcal / {nc['protein_target_g']} g)."})
     insights.append({"type": "goal", "title": "Goal progress",
-                     "text": f"{w['goal_progress_pct']}% of the way from {p.start_weight_kg} kg to {p.target_weight_kg} kg."})
+                     "text": f"{w['goal_progress_pct']}% of the way from {U.weight(p.start_weight_kg, un)} to {U.weight(p.target_weight_kg, un)}."})
     for f in w["flags"] + nc["flags"]:
         insights.append({"type": "safety", "title": "Worth checking", "text": f})
     return {"weight": w, "workouts": ws, "nutrition": nc, "insights": insights}

@@ -77,7 +77,7 @@ def calculate_calorie_target(tdee: float, bmr: float, goal: str, gender: str | N
     warnings: list[str] = []
     if goal == "weight_loss":
         adjustment = -min(MAX_DEFICIT_KCAL, round(tdee * 0.20))
-        rationale = "Moderate deficit (≤20% of TDEE, max 500 kcal) for sustainable fat loss of roughly 0.25–0.5 kg/week."
+        rationale = "Moderate deficit (≤20% of TDEE, max 500 kcal) for sustainable fat loss of roughly 0.25–0.5 kg (0.5–1 lb) a week."
     elif goal == "recomposition":
         adjustment = -min(300, round(tdee * 0.10))
         rationale = "Small deficit (~10%) paired with high protein and resistance training."

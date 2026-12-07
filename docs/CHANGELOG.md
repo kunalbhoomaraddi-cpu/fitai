@@ -2,6 +2,12 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 7 Dec 2026: every feature checked on a phone; pounds in server-written text
+
+- **Phone check of every feature:** all 30 browser suites re-run on an iPhone-sized touch screen, plus each main flow tapped through on the live site at phone size (demo, food log, describe a meal, coach, workout, meal plans, week plan, weigh-in, water, fasting, check-in, timer, settings). Everything works.
+- **Fix:** with imperial units, a few sentences the server writes still said kg: the weight-trend and goal insights on Progress, the rule-based progress summary, the check-in's weight wins and pace warning, and the *First Kilogram* milestone. They now use pounds for imperial users, and the AI is told to do the same in its check-ins and progress analysis. The calorie calculator's explanation gives both (0.25–0.5 kg, 0.5–1 lb a week).
+- Tests: 299 backend (3 new).
+
 ## 7 Dec 2026: phone screen fixes
 
 From a screen-by-screen visual check at phone size:

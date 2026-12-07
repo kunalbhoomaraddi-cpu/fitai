@@ -12,6 +12,7 @@ from app.schemas.tracking import HealthMeasureIn, MeasureEntryIn, MeasurementIn,
 from app.services import measure_service as msvc
 from app.services import pattern_service, progress_service, report_service
 from app.services.auth_service import require_profile
+from app.utils import units as U
 from app.utils.clock import local_today
 from app.utils.ratelimit import ai_rate_limit
 
@@ -108,6 +109,7 @@ def ai_analysis(user: User = Depends(ai_rate_limit), db: Session = Depends(get_d
                 "You are FitAI Coach. Analyse ONLY the facts provided (computed from the user's stored data). "
                 "Do not invent numbers. Short-term weight changes are not necessarily fat changes. No medical diagnoses.\n" + SAFETY_RULES,
                 "Facts:\n" + json.dumps(compact, default=str) +
+                ("\nWeights in the facts are in kg; write weights in pounds (1 kg = 2.2 lb)." if user.profile.unit_system == "imperial" else "") +
                 '\nReturn JSON {"summary": str (2-3 sentences), "highlights": [str] (2-4 items), "next_steps": [str] (2-3 items)}')
             data = json.loads(raw)
             return {"provider": provider.label, "is_real_llm": True, "summary": str(data.get("summary", "")),
@@ -119,7 +121,7 @@ def ai_analysis(user: User = Depends(ai_rate_limit), db: Session = Depends(get_d
         notice = "Demo mode: rule-based analysis of your stored data (no LLM configured)."
     w, ws, n = facts["weight"], facts["workouts"], facts["nutrition"]
     summary = (f"You're {w['goal_progress_pct']}% of the way to your target. "
-               + (f"Your 4-week trend is {w['trend_kg_per_week']:+.2f} kg/week. " if w["trend_kg_per_week"] is not None else "Log more weigh-ins for a trend. ")
+               + (f"Your 4-week trend is {U.weight(w['trend_kg_per_week'], user.profile.unit_system, 2, signed=True)} a week. " if w["trend_kg_per_week"] is not None else "Log more weigh-ins for a trend. ")
                + f"{ws['this_week']} {'workout' if ws['this_week'] == 1 else 'workouts'} this week; food logged on {n['days_logged']} of the last 14 days.")
     steps = []
     if n["days_logged"] < 10:

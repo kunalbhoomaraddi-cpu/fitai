@@ -160,7 +160,7 @@ export default function AICoach() {
           <CoachAvatar />
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold">Your coach</p>
-            <p className="truncate text-xs text-fg-dim">Checks your profile and logs before it answers</p>
+            <p className="hidden truncate text-xs text-fg-dim sm:block">Checks your profile and logs before it answers</p>
           </div>
           <div className="relative">
             <Languages className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-dim" aria-hidden />
@@ -240,7 +240,7 @@ export default function AICoach() {
                 className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-base text-fg sm:min-h-[40px] sm:py-2 sm:text-[14.5px] placeholder:text-fg-dim focus:outline-none" />
               <Button type="submit" size="md" className="!h-11 !w-11 shrink-0 !px-0 sm:!h-10 sm:!w-10" disabled={!input.trim()} loading={sending} aria-label="Send">{!sending && <ArrowUp className="h-4 w-4" />}</Button>
             </form>
-            <p className={clsx('mt-2 items-center justify-center gap-1.5 text-center text-[11px] text-fg-dim', kb ? 'hidden' : 'flex')}><Bot className="h-3 w-3" />General fitness guidance, not medical advice. Numbers come from FitAI's calculators and your logs.</p>
+            <p className={clsx('mt-2 items-center justify-center gap-1.5 text-center text-[11px] text-fg-dim', kb ? 'hidden' : 'flex')}><Bot className="hidden h-3 w-3 shrink-0 sm:block" />General fitness guidance, not medical advice. Numbers come from FitAI's calculators and your logs.</p>
           </div>
         </div>
       </section>

@@ -29,6 +29,7 @@ export default function ProgressTracker() {
   const [saving, setSaving] = useState(false)
   const [ai, setAi] = useState<any>(null)
   const [aiLoading, setAiLoading] = useState(false)
+  const [allWeights, setAllWeights] = useState(false)
   const [mOpen, setMOpen] = useState(false)
   const [m, setM] = useState<Record<string, string>>({})
   const [tOpen, setTOpen] = useState(false)
@@ -199,15 +200,20 @@ export default function ProgressTracker() {
           <Measures />
 
           <Card>
-            <CardHeader title="Weight history" subtitle="All weigh-ins" icon={<Scale className="h-4 w-4" />} />
-            <div className="max-h-80 overflow-y-auto p-2">
-              {[...(weights.data ?? [])].reverse().map(r => (
+            <CardHeader title="Weight history" subtitle={`${(weights.data ?? []).length} weigh-ins, newest first`} icon={<Scale className="h-4 w-4" />} />
+            <div className="p-2">
+              {[...(weights.data ?? [])].reverse().slice(0, allWeights ? undefined : 8).map(r => (
                 <div key={r.id} className="group flex items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-white/[0.02]">
                   <span className="text-fg-muted">{new Date(r.recorded_on + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span className="flex items-center gap-3"><b className="tabular-nums">{fmtWeight(r.weight_kg, units)}</b>
                     <button aria-label="Delete weigh-in" onClick={async () => { await progressApi.removeWeight(r.id); reloadAll(); refresh() }} className="-my-2 flex h-10 w-10 items-center justify-center rounded-lg text-fg-dim transition hover:text-coral focus:opacity-100 sm:my-0 sm:h-7 sm:w-7 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"><Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" /></button></span>
                 </div>
               ))}
+              {(weights.data ?? []).length > 8 && (
+                <button onClick={() => setAllWeights(v => !v)} aria-expanded={allWeights} className="mt-1 flex min-h-11 w-full items-center justify-center rounded-xl text-sm font-medium text-lime hover:bg-white/[0.03]">
+                  {allWeights ? 'Show fewer' : `Show all ${(weights.data ?? []).length}`}
+                </button>
+              )}
             </div>
           </Card>
         </div>

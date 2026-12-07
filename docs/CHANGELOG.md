@@ -2,6 +2,19 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## 7 Dec 2026: phone screen fixes
+
+From a screen-by-screen visual check at phone size:
+
+- **Workout in progress:** each exercise's buttons (Demo, Warm-up, Note, Superset, Swap) now sit side by side on their own row instead of stacking one per line beside an empty circle, so each exercise takes about half the height.
+- **Menu:** the last row (your name and log out) no longer starts cut off on a phone; the drawer's coach card is left out on phones (Coach is already in the list).
+- **Progress report:** tables fit the screen instead of hiding their right-hand columns (Target, Records, Highest), and the top bar is solid so the report doesn't show through it.
+- **Coach:** the header no longer shows a cut-off subtitle on phones; the disclaimer under the chat box loses a stray icon.
+- **Dashboard:** the Weekly activity chart's numbers are no longer clipped at the left edge.
+- **Weight history:** shows the latest 8 weigh-ins with *Show all*, instead of a small box that scrolled on its own inside the page.
+- **Food log:** an empty meal's *Add food* prompt is easier to see and tap.
+- **Buddies:** "1 workout", not "1 workouts" (and the same for sets and minutes).
+
 ## 4 Dec 2026: full audit and tidy-up
 
 - **Full audit:** every automated test, every browser suite (desktop and phone), a phone layout audit of 76 page states, and a live check of every API route and page on the production site. Everything passed; see the audit report.

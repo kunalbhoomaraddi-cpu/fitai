@@ -318,8 +318,8 @@ export default function NutritionTracker() {
                       return (
                         <div className="flex items-stretch border-t border-dashed border-line-soft">
                           <div className="min-w-0 flex-1 [&>button]:border-0">
-                      <button onClick={() => { setEditing(null); setAdding(m) }} className="flex w-full items-center gap-2 border-t border-dashed border-line-soft px-5 py-3 text-left text-[13px] text-fg-dim transition hover:bg-white/[0.02] hover:text-lime">
-                        <Plus className="h-3.5 w-3.5" />Nothing logged for {MEAL_LABEL[m].toLowerCase()} yet. Add food
+                      <button onClick={() => { setEditing(null); setAdding(m) }} className="flex min-h-12 w-full items-center gap-2 border-t border-dashed border-line-soft px-5 py-3 text-left text-[13px] text-fg-muted transition hover:bg-white/[0.02]">
+                        <Plus className="h-4 w-4 shrink-0 text-lime" /><span>Nothing logged for {MEAL_LABEL[m].toLowerCase()} yet. <span className="font-medium text-lime">Add food</span></span>
                       </button>
                           </div>
                           {prevCount > 0 && (

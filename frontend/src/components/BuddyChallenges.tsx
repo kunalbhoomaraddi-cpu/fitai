@@ -59,7 +59,7 @@ function ChallengeCard({ c, demo, onChanged }: { c: BuddyChallenge; demo: boolea
           <li key={m.id}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className={clsx('flex items-center gap-2', m.you && 'font-semibold')}><span className="w-5 tabular-nums text-fg-dim">{m.rank ?? '–'}</span>{m.name}</span>
-              <span className="tabular-nums text-fg-muted">{m.hidden ? 'Not sharing' : m.value == null ? 'Not started' : `${m.value.toLocaleString()} ${c.unit}`}</span>
+              <span className="tabular-nums text-fg-muted">{m.hidden ? 'Not sharing' : m.value == null ? 'Not started' : `${m.value.toLocaleString()} ${m.value === 1 ? c.unit.replace(/s$/, '') : c.unit}`}</span>
             </div>
             {m.value != null && <div className="ml-7 mt-1 h-1.5 overflow-hidden rounded-full bg-[rgb(var(--tint)/0.06)]" aria-hidden><div className={clsx('h-full rounded-full', m.you ? 'bg-lime' : 'bg-sky')} style={{ width: `${(m.value / top) * 100}%` }} /></div>}
           </li>

@@ -34,11 +34,11 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate()
   return (
     <div className="flex h-full flex-col">
-      <div className="px-5 pb-6 pt-6"><Logo /></div>
+      <div className="px-5 pb-4 pt-5 lg:pb-6 lg:pt-6"><Logo /></div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Main">
         {NAV.map(({ to, label, icon: I }) => (
           <NavLink key={to} to={to} onClick={onNavigate}
-            className={({ isActive }) => clsx('group relative flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-medium transition lg:py-2.5 lg:text-[14px]',
+            className={({ isActive }) => clsx('group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition lg:py-2.5 lg:text-[14px]',
               isActive ? 'bg-white/[0.06] text-fg' : 'text-fg-muted hover:bg-white/[0.03] hover:text-fg')}>
             {({ isActive }) => (<>
               {isActive && <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-lime" />}
@@ -48,7 +48,7 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="m-3 rounded-2xl border border-line bg-ink-850 p-4">
+      <div className="m-3 hidden rounded-2xl border border-line bg-ink-850 p-4 lg:block">
         <p className="text-[13px] font-semibold text-fg">Stuck on something?</p>
         <p className="mt-1 text-xs leading-relaxed text-fg-muted">Ask about calories, a plateau or today's workout. The coach checks your logs first.</p>
         <button onClick={() => { navigate('/coach'); onNavigate?.() }} className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[13px] font-semibold text-lime hover:underline lg:mt-3 lg:min-h-0 lg:text-xs">

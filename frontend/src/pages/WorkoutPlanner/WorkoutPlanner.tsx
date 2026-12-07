@@ -56,21 +56,32 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
   const startKg = e.target?.kg ?? [...(e.set_log ?? [])].reverse().find(x => x.kg != null)?.kg ?? null
   return (
     <div id={`ex-${index}`} className={clsx('group scroll-mt-[calc(var(--app-header,4rem)+6rem)] overflow-hidden rounded-2xl border transition', e.completed ? 'border-lime/40 bg-lime/[0.03]' : 'border-line bg-ink-900/60 hover:border-line-strong', (e.superset_next || linkedFromPrev) && 'border-l-[3px] border-l-sky/70')}>
-      <div className="flex items-center gap-4 p-3 pr-4">
-        <button onClick={() => setDemoOpen(true)} aria-label={`Watch ${e.name} demo`} className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-20">
+      {/* Phones: photo, name and tick on one row, the action buttons on a full-width row under them.
+          Wider screens: the actions sit under the name, between the photo and the tick. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 p-3 pr-4">
+        <button onClick={() => setDemoOpen(true)} aria-label={`Watch ${e.name} demo`} className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl sm:row-span-2 sm:h-24 sm:w-20">
           {hasDemo ? <img src={demoImg(e.exercise_id, 1)} alt="" loading="lazy" className="absolute inset-0 h-full w-full bg-snow object-cover" />
             : <Photo name={e.image} alt={`${e.muscle} illustration`} className="absolute inset-0" overlay={false} />}
           <span className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-90 transition group-hover:bg-black/40">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-snow"><Play className="ml-0.5 h-3.5 w-3.5" /></span>
           </span>
         </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2"><span className="text-[11px] tabular-nums text-fg-dim">{String(index + 1).padStart(2, '0')}</span><p className="line-clamp-2 text-[15px] font-semibold leading-snug">{e.name}</p></div>
+        <div className="min-w-0 self-end sm:self-auto">
+          <div className="flex items-baseline gap-2"><span className="shrink-0 text-[11px] tabular-nums text-fg-dim">{String(index + 1).padStart(2, '0')}</span><p className="line-clamp-2 text-[15px] font-semibold leading-snug">{e.name}</p></div>
           <p className="mt-0.5 text-xs capitalize text-fg-muted">{e.muscle}{e.secondary.length ? `, ${e.secondary.slice(0, 2).join(', ')}` : ''}</p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[11.5px]">
             <span className={clsx('rounded-md px-2 py-0.5 tabular-nums', e.deload ? 'bg-sky/10 text-sky' : 'bg-white/[0.05]')}>{e.deload && e.planned_sets ? `${e.sets} of ${e.planned_sets} sets` : `${e.sets} sets`}</span>
             <span className="rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums">{e.reps} reps</span>
             <span className="flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-0.5 tabular-nums"><Timer className="h-3 w-3" />{e.rest_seconds}s</span>
+          </div>
+        </div>
+        {session ? (
+          <button onClick={onToggle} aria-label={e.completed ? 'Mark exercise not done' : 'Mark every set done'} title={e.completed ? 'Mark not done' : 'Mark all sets done'} className={clsx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition sm:row-span-2 sm:h-9 sm:w-9', e.completed ? 'border-lime bg-lime text-ink-950' : 'border-line-strong text-transparent hover:border-lime/60')}><Check className="h-4 w-4" /></button>
+        ) : (
+          <button onClick={() => setOpen(o => !o)} aria-label="Instructions" aria-expanded={open} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:row-span-2 sm:h-9 sm:w-9 text-fg-dim hover:bg-white/5 hover:text-fg"><ChevronDown className={clsx('h-4 w-4 transition', open && 'rotate-180')} /></button>
+        )}
+        <div className="col-span-3 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:self-start">
+          <div className="flex flex-wrap gap-1.5 text-[11.5px]">
             <button onClick={() => setDemoOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-lime/10 px-3 py-1 text-[13px] font-medium sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px] text-lime transition hover:bg-lime/20"><Play className="h-3 w-3" />{hasDemo ? 'Demo' : 'How to'}</button>
             {session && weighted && (
               <button onClick={() => setCalcOpen(true)} className="flex min-h-9 items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1 text-[13px] font-medium text-fg-muted transition hover:bg-white/10 hover:text-fg sm:min-h-0 sm:gap-1 sm:rounded-md sm:px-2 sm:py-0.5 sm:text-[11.5px]"><Calculator className="h-3 w-3" />Warm-up</button>
@@ -89,11 +100,6 @@ function ExerciseRow({ e, index, session, onToggle, prev, onLog, onSwap, units =
           {session && prevNote && !noting && <p className="mt-1.5 text-[12px] text-fg-muted"><span className="text-fg-dim">Last time's note:</span> {prevNote}</p>}
           {session && e.note && !noting && <p className="mt-1 text-[12px] text-fg"><span className="text-fg-dim">Note:</span> {e.note}</p>}
         </div>
-        {session ? (
-          <button onClick={onToggle} aria-label={e.completed ? 'Mark exercise not done' : 'Mark every set done'} title={e.completed ? 'Mark not done' : 'Mark all sets done'} className={clsx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition sm:h-9 sm:w-9', e.completed ? 'border-lime bg-lime text-ink-950' : 'border-line-strong text-transparent hover:border-lime/60')}><Check className="h-4 w-4" /></button>
-        ) : (
-          <button onClick={() => setOpen(o => !o)} aria-label="Instructions" aria-expanded={open} className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 text-fg-dim hover:bg-white/5 hover:text-fg"><ChevronDown className={clsx('h-4 w-4 transition', open && 'rotate-180')} /></button>
-        )}
       </div>
       {noting && onNote && (
         <div className="border-t border-line-soft px-3 pb-3 pt-3 sm:px-4">

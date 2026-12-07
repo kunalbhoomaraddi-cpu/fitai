@@ -123,7 +123,7 @@ export function ActivityChart({ data, height = 200, dataKey = 'workouts', xKey =
   const GRID = grid(C)
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ top: 10, right: 8, left: -24, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 10, right: 8, left: -14, bottom: 0 }}>
         <defs><linearGradient id="actOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.limeLight} /><stop offset="1" stopColor={C.limeDeep} stopOpacity={0.75} /></linearGradient></defs>
         {GRID}
         <XAxis dataKey={xKey} {...AXIS} tickFormatter={xKey === 'week_start' ? shortDate : undefined} />

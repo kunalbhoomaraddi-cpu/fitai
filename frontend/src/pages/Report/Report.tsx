@@ -33,9 +33,10 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse text-left text-[13px]">
-        <thead><tr>{head.map((h, i) => <th key={h} className={`border-b border-neutral-300 py-1.5 pr-3 font-medium text-neutral-600 ${i ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={`border-b border-neutral-200 py-1.5 pr-3 tabular-nums ${j ? 'text-right' : ''}`}>{c}</td>)}</tr>)}</tbody>
+      {/* Fits a phone without sideways scrolling: tighter cells and smaller text below 640 px, the first column wraps. */}
+      <table className="w-full border-collapse text-left text-[12px] sm:min-w-[420px] sm:text-[13px]">
+        <thead><tr>{head.map((h, i) => <th key={h} className={`border-b border-neutral-300 py-1.5 pr-2 font-medium text-neutral-600 sm:pr-3 ${i ? 'whitespace-nowrap text-right' : ''}`}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={`border-b border-neutral-200 py-1.5 pr-2 tabular-nums sm:pr-3 ${j ? 'whitespace-nowrap text-right' : ''}`}>{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   )
@@ -75,7 +76,7 @@ export default function Report() {
 
   return (
     <div className="min-h-screen bg-neutral-200 pb-10 print:bg-white print:pb-0">
-      <div className="sticky top-0 z-10 border-b border-neutral-300 bg-white/95 px-4 py-3 backdrop-blur print:hidden" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+      <div className="sticky top-0 z-10 border-b border-neutral-300 bg-white px-4 py-3 print:hidden" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
         <div className="mx-auto flex max-w-[820px] flex-wrap items-center gap-3">
           <button onClick={() => nav(-1)} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-xl text-neutral-700 hover:bg-neutral-100"><ArrowLeft className="h-5 w-5" /></button>
           <div role="radiogroup" aria-label="Period" className="inline-flex rounded-xl border border-neutral-300 bg-neutral-100 p-1">

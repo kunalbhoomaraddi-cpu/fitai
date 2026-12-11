@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Live app** | https://fitai-app-pink.vercel.app (click **Explore the demo**, no sign-up needed) |
+| **Live app** | https://fitai-app-pink.vercel.app (tap **Try the demo**, no sign-up needed) |
 | **Source code** | https://github.com/kunalbhoomaraddi-cpu/fitai (public) |
 | **Backend API** | https://fitai-api-nmtc.onrender.com/api/health |
 | **Status** | Live in production · 299 automated tests passing on every push |
@@ -24,7 +24,7 @@
 9. [Repository, CI and documentation](#9-repository-ci-and-documentation)
 10. [Testing](#10-testing)
 11. [Demo script for the screen share](#11-demo-script-for-the-screen-share)
-12. [Next steps before many users](#12-next-steps-before-many-users)
+12. [Known limits (version 2.0, final)](#12-known-limits-version-20-final)
 13. [Timeline of the whole project](#13-timeline-of-the-whole-project)
 
 ---
@@ -347,7 +347,7 @@ Run everything locally with `./scripts/test-all.sh`.
 
 About 10–12 minutes. Open the site a minute early so the free server is awake.
 
-1. **Landing page** (https://fitai-app-pink.vercel.app): the idea in one line, then **Explore the demo**, which needs no sign-up.
+1. **Landing page** (https://fitai-app-pink.vercel.app): the idea in one line, then **Try the demo**, which needs no sign-up.
 2. **Dashboard**: goal ring, today's recommendation, charts, streaks.
 3. **Coach**: ask "How much protein do I need?" and point out the tool card; the number comes from a calculation, not a guess.
 4. **Meal plan**: an Indian meal plan; swap a food, mark a meal eaten.
@@ -370,32 +370,20 @@ About 10–12 minutes. Open the site a minute early so the free server is awake.
 
 ---
 
-## 12. Next steps before many users
+## 12. Known limits (version 2.0, final)
 
-**Must do**
-1. Privacy policy and terms pages: health data is involved, and India's DPDP Act, 2023 applies.
-2. Database backups and a tested restore plan.
-3. Error monitoring (Sentry) and uptime monitoring.
-4. Proper database migrations with Alembic.
+FitAI is complete and its code is frozen. Done since this list was first written: privacy policy and terms, weekly encrypted database backups with a tested restore, Sentry error monitoring, Vite 8 and React Router 7, an installable phone app with calendar reminders, Hindi and Kannada coach replies, and AI that fails over from Gemini to Groq. What remains is known and accepted for a free, personal-scale app:
 
-**Should do**
-5. Browser tests (Playwright) in the repo and in CI.
-6. Login tokens in secure cookies, plus a Content-Security-Policy header.
-7. Dependency upgrades: Dependabot is set up; 4 known issues remain that need major upgrades (Vite 8, React Router 7). They affect only the local dev server, or redirect links that FitAI's own code already guards against.
-8. Stricter TypeScript types for API responses.
-9. Move progress photos to object storage.
-10. Shared rate limiting (Redis) if the backend runs on more than one server.
-
-**Product**
-11. Own domain (for example `fitai.in`) for a professional address and more reliable email.
-12. Paid hosting to remove the cold start.
-13. Installable phone app (PWA) and reminders.
-14. Accessibility review, Hindi and Kannada versions, usage analytics.
-
-**AI**
-15. Per-user limits on AI calls.
-16. A test set of coach questions to check quality when prompts or models change.
-17. Guards against attempts to make the coach give unsafe advice.
+| Limit | Why it is acceptable now |
+| --- | --- |
+| The free API server sleeps when idle; the first visit after a quiet spell can take about 30 s | Free hosting. An outside pinger (cron-job.org, see DEPLOYMENT_GUIDE.md) keeps it awake |
+| Gemini refuses requests from the Render Singapore region, so the AI runs on Groq | Groq's free plan answers instead; moving the API to Render's Oregon region would bring Gemini back |
+| Login tokens are kept in the browser's storage, and there is no Content-Security-Policy header | Every data route still needs a valid token; security headers and HSTS are in place |
+| Database changes use small built-in ALTER steps, not Alembic | Enough for one database and a frozen schema |
+| Rate limits are kept in memory on one server | The API runs as a single server |
+| Progress photos are stored in the database, not object storage | Photos are resized to WebP and the user base is small |
+| Browser (Playwright) suites run on the development machine, not in GitHub Actions | CI runs the 299 backend and 86 frontend tests on every push |
+| Free-plan AI limits (Groq: about 1,000 requests a day per model) | Plenty for personal use |
 
 ---
 
@@ -403,6 +391,15 @@ About 10–12 minutes. Open the site a minute early so the free server is awake.
 
 | When | Milestone |
 |---|---|
+| 11 Dec 2026 | **Version 2.0, final.** Last full check; the project is sealed and the code frozen |
+| 7 Dec 2026 | Every feature checked on a phone; phone screen fixes; pounds in server-written text |
+| 4 Dec 2026 | Full audit; AI fails over from Gemini to Groq after Google blocked the server's region |
+| 4 Dec 2026 | Batch C: week meal plans with meal prep, training blocks with deloads, interval timer with spoken cues |
+| 3 Dec 2026 | Batch B: patterns from your own logs, buddy challenges and leaderboard |
+| 3 Dec 2026 | Batch A: own macro targets, repeat foods, better set logging, printable report |
+| 3 Dec 2026 | Group 2: muscle map, routines and custom exercises, long-term charts, health measures |
+| 27 Nov 2026 | Mobile first; workout buddies; adaptive calories, voice logging, weekly recap; free extras |
+| 26 Nov 2026 | Privacy and consent, Sentry, encrypted backups; water, breaks, data export, Hindi and Kannada coach |
 | 24 Nov 2026 | v2 begins: Snap your meal |
 | 23 Nov 2026 | Demo to mentor; mentor asks for a better version |
 | 17 Nov 2026 | Engineering review: all checks re-run, safe dependency updates, login redirect hardened, docs refreshed |

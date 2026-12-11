@@ -2,15 +2,17 @@
 
 **An AI fitness coach that checks your real numbers before it answers.**
 
-**Live app: [fitai-app-pink.vercel.app](https://fitai-app-pink.vercel.app)** · click **Explore the demo** to try it without signing up.
+**Status: complete (version 2.0, December 2026).** The app is finished and in everyday use. No new features are planned; the code is kept as it is, with only security fixes if one is ever needed.
+
+**Live app: [fitai-app-pink.vercel.app](https://fitai-app-pink.vercel.app)** · tap **Try the demo** to use it without signing up.
 
 FitAI turns a person's profile, meals, workouts and weigh-ins into calorie and macro targets, meal plans, training programmes and weekly reviews. The AI coach doesn't guess: it calls backend tools that run deterministic calculations on the user's own data, then explains the result.
 
 [![CI](https://github.com/kunalbhoomaraddi-cpu/fitai/actions/workflows/ci.yml/badge.svg)](https://github.com/kunalbhoomaraddi-cpu/fitai/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-299%20passing-C6F36B)
 
@@ -124,7 +126,7 @@ cd fitai
 ./start.sh
 ```
 
-Open **http://localhost:5173** and click **Explore the demo**, or create an account. On first run, `start.sh` creates `backend/.env` with a random secret. Add a free [Gemini key](https://aistudio.google.com/apikey) there to switch the coach from demo mode to Gemini. Without email settings, login codes are printed in the terminal.
+Open **http://localhost:5173** and click **Try the demo**, or create an account. On first run, `start.sh` creates `backend/.env` with a random secret. Add a free [Gemini key](https://aistudio.google.com/apikey) there to switch the coach from demo mode to Gemini. Without email settings, login codes are printed in the terminal.
 
 Full instructions: [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) · every setting: [docs/ENVIRONMENT_CONFIGURATION.md](docs/ENVIRONMENT_CONFIGURATION.md)
 

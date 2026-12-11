@@ -1,31 +1,20 @@
-# Monthly pull requests with safe dependency updates (minor and patch versions, grouped into one PR per
-# ecosystem). Major upgrades such as React 19, Vite 8 or ESLint 10 need code changes, so they are ignored
-# here and done by hand on a separate branch.
+# FitAI is complete (version 2.0) and its code is frozen, so routine dependency-update pull requests are
+# switched off: "open-pull-requests-limit: 0" stops version updates for each ecosystem. Dependabot SECURITY
+# updates are separate (their own fixed limit) and still arrive if they are turned on in the repository's
+# Settings > Code security. To resume monthly updates, set the limits back to 3.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: monthly }
-    open-pull-requests-limit: 3
-    ignore:
-      - dependency-name: "*"
-        update-types: [version-update:semver-major]
-    groups:
-      frontend-minor-and-patch: { update-types: [minor, patch] }
+    open-pull-requests-limit: 0
 
   - package-ecosystem: pip
     directory: /backend
     schedule: { interval: monthly }
-    open-pull-requests-limit: 3
-    ignore:
-      - dependency-name: "*"
-        update-types: [version-update:semver-major]
-    groups:
-      backend-minor-and-patch: { update-types: [minor, patch] }
+    open-pull-requests-limit: 0
 
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
-    ignore:
-      - dependency-name: "*"
-        update-types: [version-update:semver-major]
+    open-pull-requests-limit: 0

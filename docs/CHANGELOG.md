@@ -2,6 +2,14 @@
 
 What was built, in the order it was built. Live app: https://fitai-app-pink.vercel.app
 
+## Release 2.0: complete (11 Dec 2026)
+
+FitAI is finished. This is the final release; the code is frozen and the app is in everyday use.
+
+- **Last full check:** backend tests on SQLite and PostgreSQL, frontend type check, lint, unit tests and build, every browser suite, dependency audits, and the live site's API and pages at phone size.
+- **Sealed:** version 2.0.0 in the app and API; routine Dependabot update pull requests switched off (security updates are separate and unaffected); README states the project is complete.
+- **Docs:** README badges show the real versions (FastAPI 0.165, TypeScript 5.9) and name the demo button as it appears (*Try the demo*); the project documentation's to-do list became an honest list of known limits, and its timeline runs to this release.
+
 ## 7 Dec 2026: every feature checked on a phone; pounds in server-written text
 
 - **Phone check of every feature:** all 30 browser suites re-run on an iPhone-sized touch screen, plus each main flow tapped through on the live site at phone size (demo, food log, describe a meal, coach, workout, meal plans, week plan, weigh-in, water, fasting, check-in, timer, settings). Everything works.

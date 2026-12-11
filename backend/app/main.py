@@ -46,7 +46,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="FitAI API", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="FitAI API", version="2.0.0", lifespan=lifespan,
               description="AI-native personal fitness platform. Interactive docs at /docs.")
 app.add_middleware(TimezoneMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True,
